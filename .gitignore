@@ -1,0 +1,32 @@
+# 密钥文件
+GLM_API.txt
+DeepSeek_API.txt
+*.txt
+!requirements*.txt
+
+# 数据目录（体积过大 / 本地生成）
+storage2/
+Data2/
+app_cache/
+data/
+eval_outputs/
+
+# 评估中间文件
+eval_dataset*.json
+eval_dataset*.jsonl
+*_failed_samples.jsonl
+*_checkpoint.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# 环境变量
+.env
+
+# 系统文件
+.DS_Store
+Thumbs.db

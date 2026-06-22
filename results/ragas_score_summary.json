@@ -1,0 +1,362 @@
+{
+  "script": "evaluation_ragas.py",
+  "created_at": "2026-05-20T19:36:59",
+  "generation_cache_path": "eval_outputs/generation_results_cache.jsonl",
+  "ragas_dataset_path": "eval_outputs/ragas_dataset_from_generation_cache.jsonl",
+  "score_log_path": "eval_outputs/ragas_score_logs.jsonl",
+  "generation_cache_rows": 200,
+  "usable_generation_rows": 200,
+  "this_run_usable_generation_rows": 200,
+  "limited_test_mode": false,
+  "ragas_score_sample_limit": null,
+  "score_log_rows": 231,
+  "this_run": {
+    "skipped_success": 172,
+    "newly_scored_full_success": 15,
+    "newly_scored_partial_success": 3,
+    "newly_failed": 10
+  },
+  "latest_status": {
+    "latest_total": 200,
+    "latest_full_success": 187,
+    "latest_partial_success": 3,
+    "latest_failed": 10,
+    "metric_means": {
+      "answer_relevancy": 0.754198,
+      "context_precision": 0.687,
+      "context_recall": 0.818421,
+      "faithfulness": 0.916238
+    },
+    "metric_valid_counts": {
+      "answer_relevancy": 190,
+      "context_precision": 190,
+      "context_recall": 190,
+      "faithfulness": 187
+    },
+    "diagnostics": {
+      "official_ragas_only": true,
+      "non_ragas_scores_excluded": 0,
+      "all_zero_failed_count": 10,
+      "all_zero_success_count": 0,
+      "all_zero_policy": "all four expected metrics equal 0.0 => failed/need_retry, not silently excluded"
+    },
+    "partial_examples": [
+      {
+        "eval_key": "d93a9e663a9642a5",
+        "question": "张量并行如何分解模型参数？",
+        "warning": "RAGAS 部分指标未返回有效数值: missing=['faithfulness']; valid=['answer_relevancy', 'context_precision', 'context_recall']",
+        "metrics": {
+          "faithfulness": null,
+          "answer_relevancy": 0.9348432580376785,
+          "context_precision": 0.8874999999778125,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "eval_key": "dc4ea062f3921d33",
+        "question": "为什么以常规方式微调像 GPT-3 175B 这样的大型模型被认为具有挑战性？",
+        "warning": "RAGAS 部分指标未返回有效数值: missing=['faithfulness']; valid=['answer_relevancy', 'context_precision', 'context_recall']",
+        "metrics": {
+          "faithfulness": null,
+          "answer_relevancy": 0.6345841312099962,
+          "context_precision": 0.249999999975,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "f79ada630000bbf3",
+        "question": "为什么提出的方法在推理过程中不会引入延迟？",
+        "warning": "RAGAS 部分指标未返回有效数值: missing=['faithfulness']; valid=['answer_relevancy', 'context_precision', 'context_recall']",
+        "metrics": {
+          "faithfulness": null,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      }
+    ],
+    "failed_examples": [
+      {
+        "eval_key": "84119743bbe413aa",
+        "question": "Sci-Bench基准包括哪些组成部分？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "c2bc9fb9bc715398",
+        "question": "使用原始文本作为记忆有什么好处？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "84b7a0b4713ff026",
+        "question": "在英德翻译任务中，训练时使用的共享源-目标词汇量大小是多少，推理时的最大输出长度是如何设置的？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "cae912a88ecdf08c",
+        "question": "在文中提到的人工评估中，事实性和特异性这两个概念有什么区别？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "74e84ee2b07979d9",
+        "question": "在训练模型时，句子对是如何批量处理的？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "160ca62667910416",
+        "question": "训练模型时，使用多少个检索文档？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "00260072ae013faa",
+        "question": "文中提到的“我们的模型”与RNN、LSTM及GRU在序列建模领域的地位有何不同？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "58a33ba275b3ee32",
+        "question": "为什么LoRA不能轻松批量处理不同任务的输入？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "f0925e40539914d8",
+        "question": "大Transformer模型在WMT 2014英德翻译任务中取得了什么成绩，训练花费了多长时间？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "bc789c6db4b5c721",
+        "question": "在微调过程中，ReAct方法与Standard方法的主要处理链路差异是什么？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "error": null,
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      }
+    ],
+    "all_zero_failed_examples": [
+      {
+        "eval_key": "84119743bbe413aa",
+        "question": "Sci-Bench基准包括哪些组成部分？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "c2bc9fb9bc715398",
+        "question": "使用原始文本作为记忆有什么好处？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "84b7a0b4713ff026",
+        "question": "在英德翻译任务中，训练时使用的共享源-目标词汇量大小是多少，推理时的最大输出长度是如何设置的？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "cae912a88ecdf08c",
+        "question": "在文中提到的人工评估中，事实性和特异性这两个概念有什么区别？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "74e84ee2b07979d9",
+        "question": "在训练模型时，句子对是如何批量处理的？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "160ca62667910416",
+        "question": "训练模型时，使用多少个检索文档？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "00260072ae013faa",
+        "question": "文中提到的“我们的模型”与RNN、LSTM及GRU在序列建模领域的地位有何不同？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "58a33ba275b3ee32",
+        "question": "为什么LoRA不能轻松批量处理不同任务的输入？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "f0925e40539914d8",
+        "question": "大Transformer模型在WMT 2014英德翻译任务中取得了什么成绩，训练花费了多长时间？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      },
+      {
+        "eval_key": "bc789c6db4b5c721",
+        "question": "在微调过程中，ReAct方法与Standard方法的主要处理链路差异是什么？",
+        "warning": "RAGAS 四个核心指标全部为 0.0，疑似 judge 输出解析失败/API 异常/中间步骤失败；已按 failed 记录以便 RETRY_FAILED_RAGAS_SCORE 自动重跑。若多次重跑仍全 0，请人工检查该样本的 answer、retrieved_contexts 和 ground_truth。",
+        "metrics": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "context_precision": 0.0,
+          "context_recall": 0.0
+        }
+      }
+    ]
+  },
+  "config": {
+    "scoring_backend": "ragas_official",
+    "official_ragas_only": true,
+    "direct_judge_enabled": false,
+    "heuristic_fallback_enabled": false,
+    "judge_provider": "deepseek",
+    "judge_model": "deepseek-v4-pro",
+    "judge_base_url": "https://api.deepseek.com",
+    "judge_api_key_path": "DeepSeek_API.txt",
+    "judge_timeout": 300,
+    "judge_max_retries": 0,
+    "judge_max_tokens": 2048,
+    "judge_temperature": 0.0,
+    "judge_force_json_mode": false,
+    "judge_send_thinking_control": false,
+    "deepseek_emulate_n_with_sequential_calls": true,
+    "deepseek_emulated_n_per_request_concurrency": 3,
+    "deepseek_n_emulation_debug": false,
+    "embedding_provider": "glm",
+    "embedding_model": "embedding-3",
+    "embedding_api_key_path": "GLM_API.txt",
+    "embedding_batch_size": 16,
+    "ragas_timeout_s": 300,
+    "ragas_max_retries": 0,
+    "ragas_max_wait_s": 10,
+    "ragas_max_workers": 4,
+    "ragas_score_batch_size": 20,
+    "ragas_evaluate_batch_size": null,
+    "ragas_show_progress": true,
+    "ragas_split_failed_batch": true,
+    "ragas_evaluate_per_metric": false,
+    "ragas_metric_names": [
+      "faithfulness",
+      "answer_relevancy",
+      "context_precision",
+      "context_recall"
+    ],
+    "expected_metric_names": [
+      "faithfulness",
+      "answer_relevancy",
+      "context_precision",
+      "context_recall"
+    ],
+    "ragas_version": "0.4.3",
+    "retry_failed_ragas_score": true,
+    "retry_partial_ragas_score": true,
+    "ragas_mark_all_zero_expected_metrics_as_failed": true,
+    "ragas_all_zero_eps": 1e-12
+  }
+}

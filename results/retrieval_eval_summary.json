@@ -1,0 +1,51 @@
+{
+  "script": "evaluation_retrieval.py",
+  "pipeline": "rewrite + dense/BM25/exact multi-route recall + RRF + embedding-3 bi-encoder rerank",
+  "dataset_count": 200,
+  "logged_count": 200,
+  "answerable_count_for_metrics": 200,
+  "skipped_count": 0,
+  "newly_evaluated_count": 200,
+  "retrieval_cache_path": "eval_outputs/retrieval_results_cache.jsonl",
+  "ks": [
+    1,
+    3,
+    4
+  ],
+  "metrics_avg": {
+    "rerank_mrr@1": 0.64,
+    "rerank_mrr@3": 0.699167,
+    "rerank_mrr@4": 0.707917,
+    "rerank_ndcg@1": 0.468571,
+    "rerank_ndcg@3": 0.619137,
+    "rerank_ndcg@4": 0.665576,
+    "rerank_recall@1": 0.64,
+    "rerank_recall@3": 0.77,
+    "rerank_recall@4": 0.805,
+    "rerank_reference_hit@1": 0.64,
+    "rerank_reference_hit@3": 0.77,
+    "rerank_reference_hit@4": 0.805,
+    "rrf_mrr@1": 0.665,
+    "rrf_mrr@3": 0.725833,
+    "rrf_mrr@4": 0.732083,
+    "rrf_ndcg@1": 0.455,
+    "rrf_ndcg@3": 0.596711,
+    "rrf_ndcg@4": 0.610661,
+    "rrf_recall@1": 0.665,
+    "rrf_recall@3": 0.8,
+    "rrf_recall@4": 0.825,
+    "rrf_reference_hit@1": 0.665,
+    "rrf_reference_hit@3": 0.8,
+    "rrf_reference_hit@4": 0.825
+  },
+  "config": {
+    "dense_top_k": 8,
+    "bm25_top_k": 16,
+    "rrf_top_k": 8,
+    "rerank_top_k": 4,
+    "enable_llm_rewrite": false,
+    "embedding_model": "embedding-3",
+    "llm_model": "glm-4.7",
+    "retrieval_cache_version": 1
+  }
+}
