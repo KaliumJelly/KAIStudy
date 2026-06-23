@@ -1,13 +1,17 @@
 # KAIStudy
 
-[![中文](https://img.shields.io/badge/Language-中文-red)](README.md)
-[![English](https://img.shields.io/badge/Language-English-blue)](README_EN.md)
+<p align="center">
+  <a href="./README.md"><img src="https://img.shields.io/badge/中文-README-blue?style=for-the-badge" alt="中文 README"></a>
+  <a href="./README_EN.md"><img src="https://img.shields.io/badge/English-README-lightgrey?style=for-the-badge" alt="English README"></a>
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![RAG](https://img.shields.io/badge/RAG-Dense%20%2B%20BM25%20%2B%20Exact-green)
-![Vector DB](https://img.shields.io/badge/Vector%20DB-Qdrant-orange)
-![Frontend](https://img.shields.io/badge/Frontend-Streamlit-red)
-![Evaluation](https://img.shields.io/badge/Evaluation-RAGAS%20%2B%20Retrieval-purple)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/RAG-Dense%20%2B%20BM25%20%2B%20Exact-16A34A?style=flat-square" alt="RAG Dense + BM25 + Exact">
+  <img src="https://img.shields.io/badge/Vector%20DB-Qdrant-F97316?style=flat-square" alt="Qdrant">
+  <img src="https://img.shields.io/badge/Frontend-Streamlit-DC2626?style=flat-square" alt="Streamlit">
+  <img src="https://img.shields.io/badge/Evaluation-RAGAS%20%2B%20Retrieval-7E22CE?style=flat-square" alt="RAGAS + Retrieval">
+</p>
 
 KAIStudy 是一个面向个人学习场景的本地知识库 RAG 系统，目标是把课程资料、论文笔记、Markdown 文档等个人知识资产转化为可检索、可追问、可评估的本地问答系统。
 
@@ -16,17 +20,6 @@ KAIStudy 是一个面向个人学习场景的本地知识库 RAG 系统，目标
 ---
 
 ## Architecture
-
-> 点击下方架构图可在浏览器中打开 SVG 版本，支持放大、缩小和查看细节。
-
-<p align="center">
-  <a href="https://mermaid.ink/svg/pako:XVNdb9owFH3nV1wx8bSiDibaqpoq5ct0aplouvJi8WCSC7EIdmSbUlT1v-_GoU1YIjmOzzn324PBu1TS3cJ73xW4w_4t9FfCYv8CmoOFMFKsSrT9mrPWyjGxk-WxJv5WDs0FBMQoL8AKZYcWjVzX4srInTDHSJfa1NxvScLGjHWgv_jmWng0Gt2MrztwqE2OpiXchJOIXdWEUipsz6_C6_HNj_rcYqZVfu40YjGb-GTQOHmGMcauk7jGsnJvCQ-3mwYI6rcL-FA8Fo_iSRz2Pz4-BoPeutSHrBDGwWPaA3rsfrUxoirgIeSPOhMlPCh9KDHfIIRU1aVn1c-Mz4TZ5vqg4BLmMaP1j3a40nrbkuZ8brAyOkNrpdq0QHTPo2KvtmeHC_6UG6EcLDBz2sAzLV2PMBzewdyv0b3_LDyIKu_5zRN_ofbB0x7NcekJKfc_kOLBSIcU5DMKkxUwL4VaNqqFZ8Z-nzZ7HqOySCpnJL6K8tfKXN6dgvsOuFthnlPow5_Ljirk4Ww8-U-0xeOBig874bLiK9tGkPDkTWQOZjXm2bbCjEYRqGU7S8E66WhwT3HGXsR4mjJgeyu1aoyFzbnfJ6e9_2FNCVIeyiGqTNMIUHSUxNY766QBVtKVoIvijqcAmwgjHtF9oTGHSO8qU3dRKy92ugJ8lTnZRcjqVtpGGXlhwB8fZxAoeyCfU1Tk1X1KN0bvVY45kL1Kq8-hCrzwhTOpqAKN9JT511QmC55QZffeGMxlhfVVakckSflX-SH57EGKNMgllXNGadGYxtG0I5nyNj6IRFZ07KUBT4Np8NzaWgvpivW-VFQLsmWwJF9Ug-X5JJ7ql6Sd1JJp04-g9w8">
-    <img src="https://mermaid.ink/svg/pako:XVNdb9owFH3nV1wx8bSiDibaqpoq5ct0aplouvJi8WCSC7EIdmSbUlT1v-_GoU1YIjmOzzn324PBu1TS3cJ73xW4w_4t9FfCYv8CmoOFMFKsSrT9mrPWyjGxk-WxJv5WDs0FBMQoL8AKZYcWjVzX4srInTDHSJfa1NxvScLGjHWgv_jmWng0Gt2MrztwqE2OpiXchJOIXdWEUipsz6_C6_HNj_rcYqZVfu40YjGb-GTQOHmGMcauk7jGsnJvCQ-3mwYI6rcL-FA8Fo_iSRz2Pz4-BoPeutSHrBDGwWPaA3rsfrUxoirgIeSPOhMlPCh9KDHfIIRU1aVn1c-Mz4TZ5vqg4BLmMaP1j3a40nrbkuZ8brAyOkNrpdq0QHTPo2KvtmeHC_6UG6EcLDBz2sAzLV2PMBzewdyv0b3_LDyIKu_5zRN_ofbB0x7NcekJKfc_kOLBSIcU5DMKkxUwL4VaNqqFZ8Z-nzZ7HqOySCpnJL6K8tfKXN6dgvsOuFthnlPow5_Ljirk4Ww8-U-0xeOBig874bLiK9tGkPDkTWQOZjXm2bbCjEYRqGU7S8E66WhwT3HGXsR4mjJgeyu1aoyFzbnfJ6e9_2FNCVIeyiGqTNMIUHSUxNY766QBVtKVoIvijqcAmwgjHtF9oTGHSO8qU3dRKy92ugJ8lTnZRcjqVtpGGXlhwB8fZxAoeyCfU1Tk1X1KN0bvVY45kL1Kq8-hCrzwhTOpqAKN9JT511QmC55QZffeGMxlhfVVakckSflX-SH57EGKNMgllXNGadGYxtG0I5nyNj6IRFZ07KUBT4Np8NzaWgvpivW-VFQLsmWwJF9Ug-X5JJ7ql6Sd1JJp04-g9w8" alt="KAIStudy Architecture" width="100%">
-  </a>
-</p>
-
-<details>
-<summary>查看 Mermaid 源码</summary>
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "Inter, Arial, sans-serif", "primaryColor": "#EEF2FF", "primaryTextColor": "#111827", "primaryBorderColor": "#8B5CF6", "lineColor": "#6B7280", "secondaryColor": "#ECFDF5", "tertiaryColor": "#FFF7ED", "clusterBkg": "#FAFAFA", "clusterBorder": "#D1D5DB"}}}%%
@@ -63,39 +56,34 @@ flowchart LR
 
     RR --> ER
     A --> EG --> RA
-
 ```
-
-</details>
 
 ---
 
-## 核心能力
+## 核心功能
 
-- **多路召回检索**：Dense Retrieval + BM25 + Exact Match，兼顾语义匹配、关键词匹配和专有名词命中。
-- **RRF Fusion**：融合多路候选结果，降低单一路召回失效风险，提升复杂学习资料中的证据召回稳定性。
-- **Bi-encoder Rerank**：使用 embedding-3 similarity 对候选 evidence chunks 进行语义重排。
-- **本地 Qdrant 持久化**：使用 Qdrant path 模式保存向量库，不依赖独立 Qdrant 服务。
-- **Streamlit 前端**：提供可直接交互的本地知识库问答界面。
-- **完整评估链路**：包含 retrieval evaluation、generation cache 和 RAGAS evaluation。
-- **Agent 工具化接入**：可作为 KAIgent 的 `rag_search` 工具，为多 Agent 系统提供本地知识库检索能力。
+- **多路召回检索**：结合 Dense Retrieval、BM25 Retrieval 和 Exact Match，兼顾语义匹配、关键词匹配和专有名词命中。
+- **RRF Fusion**：融合多路候选结果，降低单一召回链路失效风险。
+- **Bi-encoder Rerank**：使用 embedding-3 对候选证据进行语义重排。
+- **本地 Qdrant Vector Store**：使用 path 模式持久化向量库，不依赖独立 Qdrant 服务。
+- **Streamlit 前端**：提供本地交互式问答界面。
+- **Evaluation Pipeline**：包含 Retrieval Evaluation、Generation Cache 和 RAGAS Evaluation。
+- **KAIgent 集成**：可作为 KAIgent 中的 `rag_search` 工具，为多 Agent 系统提供本地知识库检索能力。
 
 ---
 
 ## 评估结果
 
-| Evaluation Area | Metric | Result | 说明 |
+| 评估维度 | 指标 | 结果 | 说明 |
 |---|---:|---:|---|
-| Retrieval | RRF Recall@4 | **82.5%** | 多路召回结果经 RRF Fusion 后，Top-4 命中参考证据的比例。 |
-| Retrieval | Rerank Recall@4 | **80.5%** | RRF 候选经 embedding-3 bi-encoder rerank 后，Top-4 命中参考证据的比例。 |
-| Retrieval | RRF MRR@4 | **0.732** | 衡量参考证据在 RRF 排序结果中的平均倒数排名。 |
-| Retrieval | Rerank MRR@4 | **0.708** | 衡量参考证据在 rerank 排序结果中的平均倒数排名。 |
+| 检索 | RRF Recall@4 | **82.5%** | 多路召回结果经 RRF Fusion 后，Top-4 命中参考证据的比例。 |
+| 检索 | Rerank Recall@4 | **80.5%** | RRF 候选经 embedding-3 bi-encoder rerank 后，Top-4 命中参考证据的比例。 |
+| 检索 | RRF MRR@4 | **0.732** | 衡量参考证据在 RRF 排序结果中的平均倒数排名。 |
+| 检索 | Rerank MRR@4 | **0.708** | 衡量参考证据在 rerank 排序结果中的平均倒数排名。 |
 | RAGAS | Faithfulness | **0.916** | 衡量回答是否忠实于检索上下文，数值越高表示幻觉风险越低。 |
 | RAGAS | Context Recall | **0.818** | 衡量检索上下文对标准答案所需信息的覆盖程度。 |
-| RAGAS | Context Precision | **0.687** | 衡量检索上下文中有效信息的占比。 |
+| RAGAS | Context Precision | **0.687** | 衡量检索上下文中有效信息占比。 |
 | RAGAS | Answer Relevancy | **0.754** | 衡量生成回答与用户问题的相关性。 |
-
-> 仓库仅保留 `results/` 下的 summary 结果，用于展示检索链路和生成质量的整体效果；完整知识库数据、向量库文件和评估中间缓存不随仓库发布。
 
 ---
 
@@ -123,8 +111,8 @@ KAIStudy/
 │
 ├── evaluation/                   # 评估脚本
 │   ├── __init__.py
-│   ├── eval_retrieval.py         # Retrieval evaluation
-│   ├── eval_ragas.py             # RAGAS evaluation
+│   ├── eval_retrieval.py         # Retrieval Evaluation
+│   ├── eval_ragas.py             # RAGAS Evaluation
 │   ├── generate_dataset.py       # 评估集生成
 │   └── generate_cache.py         # 生成结果缓存
 │
@@ -141,7 +129,7 @@ KAIStudy/
 
 ---
 
-## 使用教程
+## 快速开始
 
 ### 1. 克隆仓库
 
@@ -156,7 +144,7 @@ Windows PowerShell：
 
 ```powershell
 python -m venv .venv
-.\.venv\Scriptsctivate
+.\.venv\Scriptsctivate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
@@ -170,9 +158,9 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### 3. 配置 API Key 与本地路径
+### 3. 配置 API Key 和本地路径
 
-项目通过环境变量读取运行路径，仓库提供 `.env.example` 作为配置模板：
+项目通过环境变量读取运行路径。可参考 `.env.example`：
 
 ```env
 GLM_API_KEY_PATH=./GLM_API.txt
@@ -183,15 +171,9 @@ RAW_PDF_DIR=./data/raw
 PROCESSED_DIR=./data/processed
 ```
 
-本地运行时，在项目根目录新建私有密钥文件：
+在项目根目录新建 `GLM_API.txt`，并写入你的 GLM API Key。
 
-```text
-GLM_API.txt
-```
-
-把你的 GLM API Key 写入该文件。不要把它提交到 GitHub，`.gitignore` 已经默认忽略该文件。
-
-也可以在启动前手动设置环境变量：
+也可以在 PowerShell 中临时设置路径：
 
 ```powershell
 $env:GLM_API_KEY_PATH="./GLM_API.txt"
@@ -206,22 +188,13 @@ $env:RAG_APP_CACHE_DIR="./app_cache"
 streamlit run app.py
 ```
 
-启动后，系统会从以下位置加载本地资源：
-
-- `RAG_PERSIST_DIRECTORY`：Qdrant vector store
-- `RAG_JSONL_DATA_DIR`：JSONL chunks
-- `RAG_APP_CACHE_DIR`：BM25 cache
-- `GLM_API_KEY_PATH`：模型 API Key 文件
-
 ---
 
-## 构建自己的知识库
-
-KAIStudy 不包含私人知识库文件。你可以按照下面流程构建自己的本地知识库。
+## 构建本地知识库
 
 ### 1. 准备原始资料
 
-建议将原始 PDF、Markdown、Notebook 文件放在本地数据目录中，例如：
+将 PDF、Markdown、Notebook 等资料放入本地数据目录，例如：
 
 ```text
 data/raw/
@@ -250,16 +223,14 @@ $env:PROCESSED_DIR="./data/processed"
 python -m preprocessing.audit_quality
 ```
 
-### 5. 切分 Markdown
+### 5. Chunking
 
 ```powershell
 $env:CHUNK_INPUT_DIR="./Data2/chunk2"
 python -m indexing.chunker
 ```
 
-该步骤会把 Markdown 文件转换为 JSONL chunks。
-
-### 6. 同步 chunks 到 Qdrant
+### 6. 写入 Qdrant Vector Store
 
 ```powershell
 $env:GLM_API_KEY_PATH="./GLM_API.txt"
@@ -268,21 +239,15 @@ $env:RAG_PERSIST_DIRECTORY="./storage2/vector_index2"
 python -m indexing.embedder
 ```
 
-完成后，本地 Qdrant vector store 即可用于检索。
-
 ---
 
 ## 评估流程
 
-KAIStudy 包含 retrieval 和 generation 两部分评估流程。
-
-### Retrieval evaluation
+### 检索评估
 
 ```bash
 python -m evaluation.eval_retrieval
 ```
-
-该脚本评估 RRF 和 rerank 阶段的 Recall、MRR、NDCG 等指标。
 
 ### 生成回答缓存
 
@@ -290,36 +255,21 @@ python -m evaluation.eval_retrieval
 python -m evaluation.generate_cache
 ```
 
-该脚本基于检索上下文生成模型回答，并保存为 RAGAS scoring 所需的缓存。
-
-### RAGAS evaluation
+### RAGAS 评估
 
 ```bash
 python -m evaluation.eval_ragas
 ```
 
-该脚本评估 Faithfulness、Context Recall、Context Precision 和 Answer Relevancy 等生成质量指标。
-
-> 评估脚本依赖本地 evaluation dataset、模型 API Key 和运行路径配置。仓库仅保留 summary-level 结果，不上传完整评估缓存。
-
 ---
 
 ## Tool Registry：KAIgent 集成
 
-KAIStudy 可以独立运行，也可以作为 KAIgent 中的 `rag_search` 工具使用。
+KAIStudy 可以独立作为 Streamlit RAG 系统使用，也可以作为 KAIgent 中的 `rag_search` 工具使用。
 
-| Tool | Description 设计逻辑 | Input | Output |
+| 工具 | 描述 | 输入 | 输出 |
 |---|---|---|---|
-| `rag_search` | 当问题依赖用户的私人学习资料、课程笔记、论文笔记或本地知识库时使用。若答案更可能来自个人语料，应优先于 web search。 | Natural language query，可选 conversation context | Grounded answer + retrieved evidence chunks |
-
-设计逻辑：
-
-- `rag_search` 负责 **private/local knowledge retrieval**，不是 open-web information retrieval。
-- `web_search` 适合 time-sensitive public information。
-- `paper_search` 适合 academic literature discovery。
-- KAIStudy 专注于 evidence retrieval；KAIgent 负责 tool selection、planning、multi-step research 和 final synthesis。
-
-相关项目：
+| `rag_search` | 当问题依赖用户的本地学习资料、课程笔记、论文笔记或个人知识库时使用。相比 web search，它优先面向私有语料和本地 evidence。 | 自然语言查询 | 附带检索证据的有据可查的回答 |
 
 ```text
 KAIgent: https://github.com/KaliumJelly/KAIgent
@@ -327,60 +277,9 @@ KAIgent: https://github.com/KaliumJelly/KAIgent
 
 ---
 
-## 关键设计决策
-
-### 为什么不完全依赖 LangChain？
-
-KAIStudy 手写 retrieval pipeline，是为了对每个阶段保持细粒度控制：
-
-- 可以分别评估 Dense、BM25、Exact Match 的召回效果。
-- RRF Fusion 行为透明，便于调试和复现实验。
-- Rerank 和 context compression 逻辑可控。
-- App、vector store 和 evaluation scripts 之间的耦合更低。
-
-LangChain 适合快速原型，但本项目更重视 retrieval chain 的可观测性、可评估性和可控性。
-
-### 为什么使用多路召回？
-
-学习资料中经常包含公式、缩写、中英文混合术语、章节标题和特殊概念。单一 dense retriever 可能漏掉精确术语，纯关键词检索又可能漏掉语义改写。KAIStudy 通过 Dense + BM25 + Exact Match 组合提升鲁棒性。
-
-### 为什么使用本地 Qdrant path 模式？
-
-Qdrant path 模式适合个人本地使用，不需要额外启动向量数据库服务，也能让私人知识库默认保留在本地环境中。
-
----
-
-## 安全说明
-
-以下文件和目录不应提交到 GitHub：
-
-```text
-GLM_API.txt
-.env
-storage2/
-Data2/
-app_cache/
-data/
-eval_outputs/
-__pycache__/
-```
-
-仓库用于发布代码、项目结构和 summary-level evaluation results，不包含私人学习资料、本地向量库和 API Key。
-
----
-
 ## 与 KAIgent 的关系
 
-KAIStudy 是本地 RAG knowledge base 组件。KAIgent 是更上层的多 Agent 系统，可以把 KAIStudy 作为其中一个工具调用。
+KAIStudy 是本地 RAG knowledge base 组件。KAIgent 是更高层的多 Agent 系统，可以调用 KAIStudy、web search 和 paper search 来完成复杂学习与研究任务。
 
-```mermaid
-flowchart LR
-    User[User] --> KAIgent[KAIgent<br/>Planner / Researcher / Synthesizer]
-    KAIgent --> RAG[rag_search<br/>KAIStudy]
-    KAIgent --> Web[web_search<br/>Bocha]
-    KAIgent --> Paper[paper_search<br/>Semantic Scholar]
-    RAG --> KB[Local Learning Knowledge Base]
-```
-
-- 只需要本地知识库问答时，可以单独使用 **KAIStudy**。
-- 需要结合本地笔记、web information 和 academic paper search 时，可以使用 **KAIgent + KAIStudy**。
+- **单独使用 KAIStudy**：适合本地知识库问答、课程资料检索、论文笔记检索。
+- **结合 KAIgent 使用**：适合需要 Planner / Researcher / Synthesizer、多工具调用和 Memory 的复杂任务。
