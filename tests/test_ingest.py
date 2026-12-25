@@ -17,6 +17,18 @@ def test_code_is_kept_whole_and_its_comments_are_not_headings():
     assert chunk.heading == "训练循环"
 
 
+def test_pdf_code_comments_are_not_headings():
+    markdown = "# **第1章 训练**\n\n# 计算损失 loss = f(x)\n\n正文"
+    assert {c.heading for c in split("书.pdf", markdown)} == {"第1章 训练"}
+    # 全书标题都不带标记时无从区分，按标题处理
+    assert split("书.pdf", "# 第1章\n\n正文")[0].heading == "第1章"
+
+
+def test_headings_drop_markup():
+    markdown = '# **1.3** <u>LoRA</u> [微调](http://a.b) [¶](#lora "链接") [[lora]]\n\n正文'
+    assert split("a.md", markdown)[0].heading == "1.3 LoRA 微调"
+
+
 def test_long_blocks_are_split_without_losing_text():
     lines = "\n".join(f"第 {i} 行" for i in range(1000))
     chunks = split("a.md", lines)
