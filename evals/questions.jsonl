@@ -2,24 +2,24 @@
 {"id": "q002", "type": "paraphrase", "question": "用自己上一步的预测继续往后预测，为什么越往后越不准？", "evidence": ["事实是由于错误的累积"]}
 {"id": "q003", "type": "paraphrase", "question": "为什么固态硬盘随机写入小数据会很慢？", "evidence": ["块只能作为一个整体来写入"]}
 {"id": "q004", "type": "paraphrase", "question": "卷积层为什么需要很多个输出通道，而不是一个就够？", "evidence": ["我们可以将每个通道看作对不同特 征的响应"]}
-{"id": "q005", "type": "paraphrase", "question": "把一整句话压成一个固定向量再翻译，长句会出什么问题？", "evidence": ["它的长度就成了限制模型性能的瓶颈"]}
+{"id": "q005", "type": "paraphrase", "question": "把一整句话压成一个固定向量再翻译，长句会出什么问题？", "evidence": ["它的长度就成了限制模型性能的瓶颈", "编码向量𝒖 的容量问题"]}
 {"id": "q006", "type": "paraphrase", "question": "强化学习这类任务为什么需要专门的分布式计算框架？", "evidence": ["增强学习的场景，对分布式计算框架的任务调度延迟"]}
 {"id": "q007", "type": "paraphrase", "question": "家里有两个孩子，已知一个是女孩，另一个也是女孩的概率是多少？", "evidence": ["已知其中一个是女孩"]}
 {"id": "q008", "type": "paraphrase", "question": "一步一步推理走错了没法回头，有什么办法能同时探索多条思路？", "evidence": ["思维树的每个节点对应一个思考步骤"]}
-{"id": "q009", "type": "paraphrase", "question": "能不能让大模型自己把简单指令改得更难，用来扩充训练数据？", "evidence": ["Evol-Instruct 方法是一种基于大语言模型的指令数 据复杂化技术"]}
+{"id": "q009", "type": "paraphrase", "question": "能不能让大模型自己把简单指令改得更难，用来扩充训练数据？", "evidence": ["Evol-Instruct 方法是一种基于大语言模型的指令数 据复杂化技术", "使指令变得更加困难或者多样"]}
 {"id": "q010", "type": "paraphrase", "question": "生成下一个词时，怎么保证模型看不到后面的答案？", "evidence": ["解码器需要引入掩码自注意力"]}
 {"id": "q011", "type": "paraphrase", "question": "模型压到 2 比特之后效果掉得厉害，怎么补救？", "evidence": ["轻量化微调方法可以用于补偿量化大语言模型的性能损失"]}
-{"id": "q012", "type": "paraphrase", "question": "不用跑完整局游戏，就能更新策略的强化学习方法是什么？", "evidence": ["使用动态规划方法来提高采样的效"]}
-{"id": "q013", "type": "paraphrase", "question": "GAN 的训练目标为什么常被说成两个人在下棋？", "evidence": ["受到自博弈论中的二人零和博弈", "最小化最大化游戏"]}
+{"id": "q012", "type": "paraphrase", "question": "不用跑完整局游戏，就能更新策略的强化学习方法是什么？", "evidence": ["使用动态规划方法来提高采样的效", "时序差分学习 （ Temporal-Difference Learning ） 方法是蒙"]}
+{"id": "q013", "type": "paraphrase", "question": "GAN 的训练目标为什么常被说成两个人在下棋？", "evidence": ["受到自博弈论中的二人零和博弈", "最小化最大化游戏", "玩一个极小极大游戏"]}
 {"id": "q014", "type": "paraphrase", "question": "为什么把很多弱模型合在一起，效果会变好？从偏差和方差的角度解释", "evidence": ["集成学习往往能够“神奇”地提升弱分类器的性能"]}
 {"id": "q015", "type": "paraphrase", "question": "评估大模型对环境的影响，除了训练时耗的电，还要算哪些阶段？", "evidence": ["大多数关于人工智能和机器学习对环境影响的工作都集中在温室气体排放"]}
 {"id": "q016", "type": "paraphrase", "question": "为什么发布数据集时要附上说明文档？", "evidence": ["人们都明白文档记录的重要性"]}
 {"id": "q017", "type": "paraphrase", "question": "不改动预训练模型，只在它的输出上训练一个小网络，这叫什么？", "evidence": ["Probing方法对于预训练模型本身的权重是固定的"]}
-{"id": "q018", "type": "paraphrase", "question": "普通循环网络记不住很久以前的信息，后来是怎么改进的？", "evidence": ["LSTM可以对有价值的信息进行长 期记忆"]}
-{"id": "q019", "type": "paraphrase", "question": "RAG 检索回来的内容看着相关，其实没有答案，该怎么处理？", "evidence": ["The retriever returns chunks that look superficially relevant"]}
+{"id": "q018", "type": "paraphrase", "question": "普通循环网络记不住很久以前的信息，后来是怎么改进的？", "evidence": ["LSTM可以对有价值的信息进行长 期记忆", "为了改善循环神经网络的长程依赖问题 ， 一种非常好的解决方案"]}
+{"id": "q019", "type": "paraphrase", "question": "RAG 检索回来的内容看着相关，其实没有答案，该怎么处理？", "evidence": ["The retriever returns chunks that look superficially relevant", "匹配到的强相关文本段并没有包含答案文本"]}
 {"id": "q020", "type": "paraphrase", "question": "数据集比内存还大时，Hugging Face 的库为什么还能很快读取？", "evidence": ["内存映射", "memory-mapped"]}
-{"id": "q021", "type": "paraphrase", "question": "训练分词器时，怎么决定先把哪两个字符合并？", "evidence": ["最常见的对属于"]}
-{"id": "q022", "type": "paraphrase", "question": "防止模型死记训练数据，训练时随机丢掉一部分神经元有什么道理？", "evidence": ["暂退法在前向传播过程中"]}
+{"id": "q021", "type": "paraphrase", "question": "训练分词器时，怎么决定先把哪两个字符合并？", "evidence": ["最常见的对属于", "共同出现次数最多的元素对"]}
+{"id": "q022", "type": "paraphrase", "question": "防止模型死记训练数据，训练时随机丢掉一部分神经元有什么道理？", "evidence": ["暂退法在前向传播过程中", "我们可以随机丢弃一部分神经元", "以一定的概率随机地 “临时丢弃”"]}
 {"id": "q023", "type": "paraphrase", "question": "为什么要给残差网络加一条直接相连的通路？", "evidence": ["残差网络的核心思想是", "残差映射在现实中往往更容易优化", "残差映射可以更容易地学习同一函数"]}
 {"id": "q024", "type": "paraphrase", "question": "先学习率小一点再慢慢升上去，这样做的好处是什么？", "evidence": ["预热阶段一般占整个训练步骤的", "7.2.3.2 学习率预热", "防止一开始发散"]}
 {"id": "q025", "type": "paraphrase", "question": "显存不够时，不保存中间激活值、反向时重新计算的做法叫什么？", "evidence": ["也称为梯度检查点", "激活重计算在前向传播时仅保存"]}
@@ -39,10 +39,10 @@
 {"id": "q039", "type": "term", "question": "神经图灵机由哪些部分组成？", "evidence": ["神经图灵机 （", "神经图灵机（"]}
 {"id": "q040", "type": "term", "question": "信念传播算法分哪两步？", "evidence": ["信念传播算法的第 1 步"]}
 {"id": "q041", "type": "term", "question": "奇异值分解和 A^T A 的特征值是什么关系？", "evidence": ["的特征向量构成正交矩阵$V$的列"]}
-{"id": "q042", "type": "term", "question": "多分类 LDA 的求解步骤", "evidence": ["计算数据集中每个类别样本的均值向"]}
+{"id": "q042", "type": "term", "question": "多分类 LDA 的求解步骤", "evidence": ["计算数据集中每个类别样本的均值向", "LDA算法降维流程如下"]}
 {"id": "q043", "type": "term", "question": "sklearn 里的 SelectFromModel 怎么用来选特征？", "evidence": ["from sklearn.feature_selection import SelectFromModel"]}
 {"id": "q044", "type": "term", "question": "PPO 在 RLHF 里起什么作用？", "evidence": ["就可以使用 PPO 算法来进行强化学习训练"]}
-{"id": "q045", "type": "term", "question": "用 transformers 的 Trainer 做预训练", "evidence": ["我们使用 transformers 提供的 Trainer 类进行训练"]}
+{"id": "q045", "type": "term", "question": "用 transformers 的 Trainer 做预训练", "evidence": ["我们使用 transformers 提供的 Trainer 类进行训练", "trainer = Trainer(**kwargs)"]}
 {"id": "q046", "type": "term", "question": "Word2Vec 的核心思想", "evidence": ["Word2Vec是一种流行的词嵌入"]}
 {"id": "q047", "type": "term", "question": "旋转位置编码 RoPE 的原理", "evidence": ["巧妙地使用了基于绝对位置信息的旋转矩阵", "RoPE位置编码可以有效地捕捉"]}
 {"id": "q048", "type": "term", "question": "DPO 直接偏好优化和 PPO 有什么不同？", "evidence": ["DPO 的核心思路是", "是一种不需要强化学习的对齐算法", "直接偏好优化（DPO）是后来发展出的"]}
@@ -53,10 +53,10 @@
 {"id": "q053", "type": "crosslingual", "question": "ReAct 在网上购物任务上提升了多少？", "evidence": ["additional sparse reasoning, ReAct achieves significantly better performance"]}
 {"id": "q054", "type": "crosslingual", "question": "Toolformer 有什么局限？", "evidence": ["Toolformer currently does not support tool use in a chain"]}
 {"id": "q055", "type": "crosslingual", "question": "怎样借助经典规划器让大模型做长期规划？", "evidence": ["relying on an external classical planner"]}
-{"id": "q056", "type": "crosslingual", "question": "把强化学习的训练过程蒸馏进一个网络是什么思路？", "evidence": ["distilled into a neural network by performing behavioral cloning"]}
+{"id": "q056", "type": "crosslingual", "question": "把强化学习的训练过程蒸馏进一个网络是什么思路？", "evidence": ["distilled into a neural network by performing behavioral cloning", "applies the same idea to cross-episode trajectories"]}
 {"id": "q057", "type": "crosslingual", "question": "智能体的长期记忆一般怎么存储和检索？", "evidence": ["Long-term memory as the external vector store", "leveraging an external vector store and fast retrieval"]}
 {"id": "q058", "type": "crosslingual", "question": "RAG-Sequence 和 RAG-Token 有什么区别？", "evidence": ["RAG-Sequence model uses the same retrieved document", "RAG-Token model we can draw a different latent document"]}
-{"id": "q059", "type": "crosslingual", "question": "LoRA 的两个低秩矩阵分别怎么初始化？", "evidence": ["random Gaussian initialization for"]}
+{"id": "q059", "type": "crosslingual", "question": "LoRA 的两个低秩矩阵分别怎么初始化？", "evidence": ["random Gaussian initialization for", "使用随机高斯初始化"]}
 {"id": "q060", "type": "crosslingual", "question": "LlamaIndex 怎么自定义使用的大模型？", "evidence": ["example snippet of customizing the LLM being used"]}
 {"id": "q061", "type": "term", "question": "vLLM 的 PagedAttention 是如何减少显存碎片的？", "evidence": ["引入了操作系统中显存分页管理的方法"]}
 {"id": "q062", "type": "unanswerable", "question": "Mamba 的选择性状态空间比 Transformer 快在哪里？", "evidence": []}
