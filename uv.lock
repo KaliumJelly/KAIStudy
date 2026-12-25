@@ -591,6 +591,7 @@ name = "kaistudy"
 version = "2.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "httpx" },
     { name = "mcp" },
     { name = "openai" },
     { name = "pymupdf4llm" },
@@ -606,6 +607,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.28" },
     { name = "mcp", specifier = ">=2.4,<3" },
     { name = "openai", specifier = ">=3.0,<4" },
     { name = "pymupdf4llm", specifier = ">=2.3,<3" },
