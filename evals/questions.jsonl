@@ -1,200 +1,68 @@
-{"question": "Switch Transformers 模型有哪些主要特点？", "references": ["LLM/大模型理论基础/ch04#44"]}
-{"question": "在神经网络优化中，空洞卷积是如何在不增加参数数量的前提下增加感受野的？此外，为什么对输入特征进行归一化处理有助于提高梯度下降法的效率？", "references": ["深度学习/蒲公英书#174", "深度学习/蒲公英书#236"]}
-{"question": "Character-based Tokenizer 会带来哪些负面影响？", "references": ["LLM/Happy-LLM-v1.0#348"]}
-{"question": "与 Scratchpad 等方法相比，ReAct 在处理任务时有哪些显著不同之处？", "references": ["文档与论文/Agent核心#58"]}
-{"question": "BookCorpus 和 Project Gutenberg 在收录的内容类型上有什么区别？", "references": ["LLM/LLMBook(蓝宝书)#87"]}
-{"question": "R-FCN是如何实现比Faster R-CNN更快的检测速度的？", "references": ["深度学习/深度学习500问/ch08_目标检测/第八章_目标检测#15"]}
-{"question": "在R-FCN中，如何处理建议的ROI来生成vote数组？", "references": ["深度学习/深度学习500问/ch08_目标检测/第八章_目标检测#15"]}
-{"question": "Transformer是如何解决远距离依赖学习困难的，且使用单头注意力相比最佳设置在BLEU分数上表现如何？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#7", "文档与论文/NIPS-2017-attention-is-all-you-need-Paper#39"]}
-{"question": "Sci-Bench基准包括哪些组成部分？", "references": ["LLM/LLMBook(蓝宝书)#619"]}
-{"question": "大语言模型在科学研究中支持哪些环节？", "references": ["LLM/LLMBook(蓝宝书)#619"]}
-{"question": "什么是闭卷问答任务？", "references": ["LLM/LLMBook(蓝宝书)#531"]}
-{"question": "闭卷问答常用的评估数据集有哪些？", "references": ["LLM/LLMBook(蓝宝书)#531"]}
-{"question": "大语言模型在闭卷问答任务中表现如何？", "references": ["LLM/LLMBook(蓝宝书)#531"]}
-{"question": "Facebook在2014年提出的CTR预估模型与深度学习时代的端到端模型在特征组合和建模方式上有什么区别？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#270"]}
-{"question": "ZeRO 技术是如何解决数据并行中的显存冗余问题的？", "references": ["LLM/LLMBook(蓝宝书)#227"]}
-{"question": "为什么指令微调成为了扩展 LLaMA 模型功能的首选方法？", "references": ["LLM/LLMBook(蓝宝书)#70"]}
-{"question": "尾字母拼接任务要求模型做什么？", "references": ["LLM/LLMBook(蓝宝书)#544"]}
-{"question": "符号推理任务通常使用什么评测指标？", "references": ["LLM/LLMBook(蓝宝书)#544"]}
-{"question": "大语言模型在符号推理领域外测试中为什么难以完成任务？", "references": ["LLM/LLMBook(蓝宝书)#544"]}
-{"question": "非深度学习算法和深度学习算法在特征处理方面有什么区别？", "references": ["机器学习/pumpkin_book#119"]}
-{"question": "使用原始文本作为记忆有什么好处？", "references": ["文档与论文/RAG-Paper#54"]}
-{"question": "在提示工程中，使用上下文示例时需要注意哪些因素？", "references": ["LLM/LLMBook(蓝宝书)#436"]}
-{"question": "如何设计模型友好的提示格式？", "references": ["LLM/LLMBook(蓝宝书)#436"]}
-{"question": "在torch.matmul操作中，矩阵拼接的轴是什么？", "references": ["深度学习/动手学深度学习#605"]}
-{"question": "拼接操作后得到的矩阵形状是什么？", "references": ["深度学习/动手学深度学习#605"]}
-{"question": "谁首次提出了基于神经网络的语言模型？", "references": ["深度学习/动手学深度学习#605"]}
-{"question": "在预训练实施过程中，需要关注哪些关键细节？", "references": ["LLM/LLMBook(蓝宝书)#32"]}
-{"question": "为什么需要对大语言模型进行指令微调？", "references": ["LLM/LLMBook(蓝宝书)#32"]}
-{"question": "为什么作者提出生成 Jeopardy 问题来评估 RAG 的生成能力，而不是使用标准开放域 QA 任务中的问题？", "references": ["文档与论文/RAG-Paper#26"]}
-{"question": "为什么GPT-3在仅通过少量训练示例调整行为时，其结果会严重依赖于输入的提示词？", "references": ["文档与论文/LoRA#20"]}
-{"question": "AdaLoRA是如何动态调整参数矩阵的秩的？", "references": ["LLM/LLMBook(蓝宝书)#274"]}
-{"question": "大语言模型的代码合成能力通常是如何进行评估的？", "references": ["LLM/LLMBook(蓝宝书)#526"]}
-{"question": "在英德翻译任务中，训练时使用的共享源-目标词汇量大小是多少，推理时的最大输出长度是如何设置的？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#38", "文档与论文/NIPS-2017-attention-is-all-you-need-Paper#31"]}
-{"question": "什么是上下文学习（In-context Learning），它的具体实现方式是什么？", "references": ["LLM/LLMBook(蓝宝书)#42"]}
-{"question": "为什么要对大语言模型进行幻象评测？", "references": ["LLM/LLMBook(蓝宝书)#553"]}
-{"question": "序列模型面临哪些主要挑战？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#5"]}
-{"question": "注意力机制在序列建模中提供哪些优势？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#5"]}
-{"question": "提示工程和微调在让模型适应特定任务方面有什么主要区别？", "references": ["文档与论文/LoRA#21"]}
-{"question": "Meta AI是什么时候发布LLaMA的？", "references": ["LLM/LLMBook(蓝宝书)#62"]}
-{"question": "LLaMA-2的上下文长度是多少？", "references": ["LLM/LLMBook(蓝宝书)#62"]}
-{"question": "LLaMA的65B版本用了多少张GPU训练？", "references": ["LLM/LLMBook(蓝宝书)#62"]}
-{"question": "R-CNN流程中，重新训练全连接层与训练SVM这两个步骤的主要区别是什么？", "references": ["深度学习/深度学习500问/ch08_目标检测/第八章_目标检测#6"]}
-{"question": "OpenAI 为什么要采用迭代部署策略？", "references": ["LLM/LLMBook(蓝宝书)#60"]}
-{"question": "为什么在大语言模型训练中，学习率达到最大阈值后需要逐渐衰减？", "references": ["LLM/LLMBook(蓝宝书)#221"]}
-{"question": "为什么微调 Standard 或 CoT 方法的效果不如微调 ReAct 或 Act 方法？", "references": ["文档与论文/Agent核心#41"]}
-{"question": "文中提到的回溯策略和领域多样化策略分别是为了解决什么问题？", "references": ["LLM/LLMBook(蓝宝书)#201", "LLM/LLMBook(蓝宝书)#478"]}
-{"question": "在文中提到的人工评估中，事实性和特异性这两个概念有什么区别？", "references": ["文档与论文/RAG-Paper#28"]}
-{"question": "What is LoRA?", "references": ["文档与论文/LoRA#52"]}
-{"question": "Does LoRA reduce input sequence length?", "references": ["文档与论文/LoRA#52"]}
-{"question": "How does LoRA support task-switching?", "references": ["文档与论文/LoRA#52"]}
-{"question": "在基于大语言模型的示例选择方法中，直接计算性能增益的方法与训练分类器的方法有什么区别？", "references": ["LLM/LLMBook(蓝宝书)#449"]}
-{"question": "滑动窗口注意力机制是如何降低计算复杂度的？", "references": ["LLM/LLMBook(蓝宝书)#178"]}
-{"question": "在训练模型时，句子对是如何批量处理的？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#32"]}
-{"question": "基础模型的训练过程包括哪些步骤？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#32"]}
-{"question": "在生成图片任务中，为什么通常去掉最后的全连接层，而在图片分类任务中却保留？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#246"]}
-{"question": "为什么经过大规模数据预训练后的语言模型不适合直接解决具体的任务？", "references": ["LLM/LLMBook(蓝宝书)#32"]}
-{"question": "为什么深度学习模型中会存在贡献度分配问题？", "references": ["深度学习/蒲公英书#6"]}
-{"question": "嵌入式特征选择是如何将特征选择与学习器训练结合的？", "references": ["机器学习/pumpkin_book#346"]}
-{"question": "Elo评分系统如何更新模型输出的等级分？", "references": ["LLM/LLMBook(蓝宝书)#308"]}
-{"question": "奖励模型在RLHF中的训练步骤是什么？", "references": ["LLM/LLMBook(蓝宝书)#308"]}
-{"question": "流水线并行如何优化GPU利用率？", "references": ["LLM/LLMBook(蓝宝书)#226"]}
-{"question": "张量并行如何分解模型参数？", "references": ["LLM/LLMBook(蓝宝书)#226"]}
-{"question": "构建深度学习服务器时，使用1个GPU和使用4个GPU对CPU的要求有什么不同？", "references": ["深度学习/动手学深度学习#1493"]}
-{"question": "为什么大语言模型智能体的短期记忆在信息存储容量上存在限制？", "references": ["LLM/LLMBook(蓝宝书)#486"]}
-{"question": "为什么 RNN 的顺序性质会阻碍训练过程中的并行化？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#5"]}
-{"question": "为什么随机森林通常不使用线性分类器或K近邻作为基分类器？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#221"]}
-{"question": "在HotpotQA上，ReAct方法如何通过微调从提示时的最差表现转变为最佳性能？", "references": ["文档与论文/Agent核心#40"]}
-{"question": "ReAct方法在推理任务中如何优化样本使用以达到CoT-SC的性能水平？", "references": ["文档与论文/Agent核心#40"]}
-{"question": "在 Python 中，以双下划线开头和结尾的函数通常代表什么？", "references": ["深度学习/动手学深度学习#153"]}
-{"question": "为什么提示成为了大语言模型的主要使用途径？", "references": ["LLM/LLMBook(蓝宝书)#623"]}
-{"question": "相比基于基准的评测，基于人工的评测有哪些主要优势和局限性？", "references": ["LLM/LLMBook(蓝宝书)#517"]}
-{"question": "RAG模型与REALM和T5+SSM模型在预训练方面有什么不同？", "references": ["文档与论文/RAG-Paper#31"]}
-{"question": "在构建金融大语言模型（如BloombergGPT）时，如果使用代码片段中的配置参数进行训练，默认是否开启BF16混合精度训练？", "references": ["LLM/LLMBook(蓝宝书)#615", "LLM/LLMBook(蓝宝书)#280"]}
-{"question": "文本检索器如何帮助大语言模型提升性能？", "references": ["LLM/LLMBook(蓝宝书)#534"]}
-{"question": "OpenBookQA数据集有哪些关键特征？", "references": ["LLM/LLMBook(蓝宝书)#534"]}
-{"question": "策略梯度算法的训练过程顺序是什么？", "references": ["LLM/LLMBook(蓝宝书)#318"]}
-{"question": "随着可用工具数量增加，大语言模型有限的上下文窗口会带来什么问题，通常有哪些策略可以解决？", "references": ["LLM/LLMBook(蓝宝书)#561"]}
-{"question": "作者认为写作这本书的过程带来了哪些具体的收获？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#325"]}
-{"question": "数据集去重可以在哪些粒度上进行？", "references": ["LLM/LLMBook(蓝宝书)#123"]}
-{"question": "用于数据集去重的匹配方法有哪些？", "references": ["LLM/LLMBook(蓝宝书)#123"]}
-{"question": "InstructGPT 模型的训练过程主要包含哪几个关键步骤？", "references": ["LLM/LLMBook(蓝宝书)#327"]}
-{"question": "BERT和GPT-2引入的新范式与直接在特定任务数据上训练相比有什么区别？", "references": ["文档与论文/LoRA#20"]}
-{"question": "GPT-2 提出的 zero-shot 学习方式与传统的预训练-微调范式有什么区别？", "references": ["LLM/Happy-LLM-v1.0#174"]}
-{"question": "相比全量微调，使用 LoRA 在满足什么条件时可以将 Transformer 的 VRAM 消耗减少多少？", "references": ["文档与论文/LoRA#17"]}
-{"question": "ReAct 与 Sparrow 或 SimpleTOD 等任务导向型对话系统在推理过程和数据需求方面有何不同？", "references": ["文档与论文/Agent核心#60"]}
-{"question": "自动定理证明和数学问题求解这两个任务在评估模型表现时，对输出结果的要求有什么区别？", "references": ["LLM/LLMBook(蓝宝书)#547"]}
-{"question": "Bagging方法主要用于解决什么问题？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#40"]}
-{"question": "当模型欠拟合时，可以采取什么措施来添加新特征？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#40"]}
-{"question": "如何通过增加模型复杂度来减少欠拟合？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#40"]}
-{"question": "若要使用 LoRA 技术微调大模型并评估其代码能力，需要配置哪些关键超参数，以及推荐使用哪些评测数据集？", "references": ["LLM/LLMBook(蓝宝书)#574", "LLM/LLMBook(蓝宝书)#293"]}
-{"question": "相比于使用分布式表征，使用原始文本作为记忆有什么优势？", "references": ["文档与论文/RAG-Paper#54"]}
-{"question": "InstructGPT 是通过什么机制来筛选合适的标注员的？", "references": ["LLM/LLMBook(蓝宝书)#306"]}
-{"question": "在大语言模型的人类对齐评估中，诚实性评测和无害性评测的核心目标有什么不同？", "references": ["LLM/LLMBook(蓝宝书)#553"]}
-{"question": "为什么针对像GPT-3这样的大模型调整部分参数或学习外部模块能提升部署效率？这些模型在训练后通常表现出什么结构特性？", "references": ["文档与论文/LoRA#23", "文档与论文/LoRA#3"]}
-{"question": "ReAct的推理轨迹是什么样子的？", "references": ["文档与论文/Agent核心#54"]}
-{"question": "ReAct在实验中的整体成功率是多少？", "references": ["文档与论文/Agent核心#54"]}
-{"question": "ReAct在多少个任务上优于ReAct-IM？", "references": ["文档与论文/Agent核心#54"]}
-{"question": "为什么研究人员认为需要设计比 Transformer 更适配大模型的模型架构？", "references": ["LLM/LLMBook(蓝宝书)#621"]}
-{"question": "为什么不能直接使用通用的网页数据集来训练具有较好中文能力的大语言模型？", "references": ["LLM/LLMBook(蓝宝书)#85"]}
-{"question": "为什么大语言模型代码合成能力的评估方式与自然语言生成不同？", "references": ["LLM/LLMBook(蓝宝书)#526"]}
-{"question": "RAG-Sequence 和 RAG-Token 模型在生成多样性上相比 BART 模型有什么表现？", "references": ["文档与论文/RAG-Paper#43"]}
-{"question": "为什么以常规方式微调像 GPT-3 175B 这样的大型模型被认为具有挑战性？", "references": ["文档与论文/LoRA#21"]}
-{"question": "在Transformer架构中，self-attention模块包含多少个权重矩阵？", "references": ["文档与论文/LoRA#16"]}
-{"question": "为什么MLP模块在下游任务中被冻结？", "references": ["文档与论文/LoRA#16"]}
-{"question": "Wq矩阵的维度是什么？", "references": ["文档与论文/LoRA#16"]}
-{"question": "计算广告学涉及哪些学科？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#263"]}
-{"question": "合约广告的主要特点有哪些？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#263"]}
-{"question": "数据并行是如何处理训练数据并更新模型参数的？", "references": ["LLM/LLMBook(蓝宝书)#225"]}
-{"question": "What is Scratchpad in the context of language models?", "references": ["文档与论文/Agent核心#58"]}
-{"question": "How does ReAct differ from other reasoning methods?", "references": ["文档与论文/Agent核心#58"]}
-{"question": "ReAct-IM 在识别子目标完成情况时面临什么困难，ReAct 范式又是如何提示语言模型来解决任务的？", "references": ["文档与论文/Agent核心#55", "文档与论文/Agent核心#13"]}
-{"question": "相比于单智能体系统，多智能体系统为何能胜任更复杂且具有挑战性的任务？", "references": ["LLM/LLMBook(蓝宝书)#493"]}
-{"question": "QLoRA 与量化感知训练在应对量化损失和计算开销方面有何不同？", "references": ["LLM/LLMBook(蓝宝书)#405"]}
-{"question": "LoRA的主要优势是什么？", "references": ["文档与论文/LoRA#1"]}
-{"question": "LoRA如何减少训练参数？", "references": ["文档与论文/LoRA#1"]}
-{"question": "What is the sequence of steps ReAct follows to reduce hallucination in question answering tasks?", "references": ["文档与论文/Agent核心#2"]}
-{"question": "RAG模型使用哪个索引来处理2016年的世界领导人？", "references": ["文档与论文/RAG-Paper#48"]}
-{"question": "当使用2018索引和2016领导人时，准确率是多少？", "references": ["文档与论文/RAG-Paper#48"]}
-{"question": "训练模型时，使用多少个检索文档？", "references": ["文档与论文/RAG-Paper#48"]}
-{"question": "What is the ReAct method and what is its main purpose?", "references": ["文档与论文/Agent核心#63"]}
-{"question": "医疗领域的一个多模态大语言模型是什么？", "references": ["LLM/LLMBook(蓝宝书)#607"]}
-{"question": "教育领域的一个下游应用工具是什么？", "references": ["LLM/LLMBook(蓝宝书)#607"]}
-{"question": "ChatLaw属于哪个领域的什么类型模型？", "references": ["LLM/LLMBook(蓝宝书)#607"]}
-{"question": "相比于一般的深度学习问题，为什么老虎机问题能够获得更强的最优性理论保证？", "references": ["深度学习/动手学深度学习#326"]}
-{"question": "Sheared LLaMA 在训练过程中是如何判断对当前领域数据集的掌握程度并调整权重的？", "references": ["LLM/LLMBook(蓝宝书)#422"]}
-{"question": "LARS 算法是如何提升超大 batch size 训练时的稳定性的？", "references": ["深度学习/深度学习500问/ch14_超参数调整/第十四章_超参数调整#21"]}
-{"question": "列出大语言模型涌现能力的两个主要作用", "references": ["LLM/LLMBook(蓝宝书)#42"]}
-{"question": "列出上下文学习（ICL）的两个关键特征", "references": ["LLM/LLMBook(蓝宝书)#42"]}
-{"question": "监督微调阶段使用什么类型的数据？", "references": ["LLM/LLMBook(蓝宝书)#304"]}
-{"question": "奖励模型训练中，如何生成候选输出？", "references": ["LLM/LLMBook(蓝宝书)#304"]}
-{"question": "PPO算法在RLHF中用于什么目的？", "references": ["LLM/LLMBook(蓝宝书)#304"]}
-{"question": "在大模型开发中，验证迭代这一步的主要作用是什么？", "references": ["LLM/动手学大模型应用开发/C1/C1#42"]}
-{"question": "分组查询注意力（GQA）采用了什么样的机制来平衡效率和性能？", "references": ["LLM/LLMBook(蓝宝书)#179"]}
-{"question": "在编写提示词时，如何利用特殊符号来帮助大语言模型更好地理解需要重点强调的内容？", "references": ["LLM/LLMBook(蓝宝书)#436"]}
-{"question": "内构操作和互构操作在处理逻辑文字时有什么区别？", "references": ["机器学习/pumpkin_book#479"]}
-{"question": "文中提到的“我们的模型”与RNN、LSTM及GRU在序列建模领域的地位有何不同？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#2"]}
-{"question": "What is AlfWorld?", "references": ["文档与论文/Agent核心#11"]}
-{"question": "What is omitted in the prompt for both domains?", "references": ["文档与论文/Agent核心#11"]}
-{"question": "What issues can chain-of-thought reasoning lead to?", "references": ["文档与论文/Agent核心#11"]}
-{"question": "为什么在构建多片段历史时，片段的长度需要足够短？", "references": ["文档与论文/Lilian_Weng_blogs/agent#16"]}
-{"question": "为什么提出的方法在推理过程中不会引入延迟？", "references": ["文档与论文/LoRA#22"]}
-{"question": "书籍数据在大语言模型预训练中有什么作用？", "references": ["LLM/LLMBook(蓝宝书)#113"]}
-{"question": "多语文本数据如何提升大语言模型的性能？", "references": ["LLM/LLMBook(蓝宝书)#113"]}
-{"question": "HumanEval 数据集是如何评测大语言模型的代码合成能力的？", "references": ["LLM/LLMBook(蓝宝书)#527"]}
-{"question": "LoRA训练速度提升多少？", "references": ["文档与论文/LoRA#19"]}
-{"question": "为什么LoRA不能轻松批量处理不同任务的输入？", "references": ["文档与论文/LoRA#19"]}
-{"question": "Transformer是什么？", "references": ["文档与论文/LoRA#19"]}
-{"question": "深度学习从早期提出到正式成为主流研究方向的步骤是什么？", "references": ["机器学习/pumpkin_book#119"]}
-{"question": "在西瓜分类任务中，非深度学习算法和深度学习算法的处理步骤有什么不同？", "references": ["机器学习/pumpkin_book#119"]}
-{"question": "SHP数据集是如何构建的？", "references": ["LLM/LLMBook(蓝宝书)#101"]}
-{"question": "PKU-SafeRLHF数据集标注了哪些内容？", "references": ["LLM/LLMBook(蓝宝书)#101"]}
-{"question": "RLHF相比SFT有什么优势？", "references": ["LLM/LLMBook(蓝宝书)#359"]}
-{"question": "奖励模型在RLHF中扮演什么角色？", "references": ["LLM/LLMBook(蓝宝书)#359"]}
-{"question": "RLHF如何缓解幻象问题？", "references": ["LLM/LLMBook(蓝宝书)#359"]}
-{"question": "为什么作者提出生成 Jeopardy 问题而不是使用标准开放域 QA 任务来评估 RAG 的生成能力？", "references": ["文档与论文/RAG-Paper#26"]}
-{"question": "为什么大语言模型智能体在实际应用中会面临较高的计算资源消耗？", "references": ["LLM/LLMBook(蓝宝书)#497"]}
-{"question": "标准的 Softmax 激活函数与 Hierarchical Softmax 或 Negative Sampling 在训练效率上有什么区别？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#13"]}
-{"question": "XGBoost 和 GBDT 在利用代价函数的导数信息方面有什么区别？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#229"]}
-{"question": "董建强毕业于哪个大学？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#323"]}
-{"question": "董建强在Hulu工作了几年？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#323"]}
-{"question": "董建强工作之余喜欢做什么？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#323"]}
-{"question": "YuLan 模型在确定数据混合配比和训练顺序时，为什么要采用训练多个小型语言模型的方法？", "references": ["LLM/LLMBook(蓝宝书)#150"]}
-{"question": "在神经网络优化中，常用的处理步骤有哪些？", "references": ["深度学习/蒲公英书#209"]}
-{"question": "如何通过正则化方法提高神经网络的泛化能力？", "references": ["深度学习/蒲公英书#209"]}
-{"question": "为什么R-FCN的检测速度比Faster R-CNN更快？", "references": ["深度学习/深度学习500问/ch08_目标检测/第八章_目标检测#15"]}
-{"question": "为什么在广告投放中需要在探索与利用之间找到平衡？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#274"]}
-{"question": "PCA和LDA在降维的目标以及适用任务类型上有什么区别？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#71"]}
-{"question": "为什么在点击率预估中捕捉特征交互至关重要？传统机器学习模型通常如何处理这一问题？", "references": ["机器学习/百面机器学习：算法工程师带你去面试#269"]}
-{"question": "Why are tasks in ALFWorld considered challenging for an agent?", "references": ["文档与论文/Agent核心#44"]}
-{"question": "What are the desiderata mentioned by the author when comparing self-attention layers?", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#26"]}
-{"question": "人类对齐的标准包括哪些？", "references": ["LLM/LLMBook(蓝宝书)#298"]}
-{"question": "人类对齐的主要目的是什么？", "references": ["LLM/LLMBook(蓝宝书)#298"]}
-{"question": "在对齐前，大语言模型对输入问题给出了什么建议？", "references": ["LLM/LLMBook(蓝宝书)#298"]}
-{"question": "大Transformer模型在WMT 2014英德翻译任务中取得了什么成绩，训练花费了多长时间？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#36"]}
-{"question": "为什么在缩放点积注意力中需要对点积进行缩放？", "references": ["文档与论文/NIPS-2017-attention-is-all-you-need-Paper#16"]}
-{"question": "常见的张量并行策略有哪些？", "references": ["LLM/LLMBook(蓝宝书)#227"]}
-{"question": "为什么科学领域的特定任务（如解析几何问题）对大语言模型来说具有挑战性？", "references": ["LLM/LLMBook(蓝宝书)#619"]}
-{"question": "科研大语言模型的预训练数据和指令数据在来源和用途上有什么区别？", "references": ["LLM/LLMBook(蓝宝书)#618"]}
-{"question": "如何通过仅查看输入输出对来学习卷积核？", "references": ["深度学习/动手学深度学习#418"]}
-{"question": "为什么在定义只包含一个层的模型时，仍然建议使用 `Sequential` 类？", "references": ["深度学习/动手学深度学习#188"]}
-{"question": "如何优化Prompt以达到稳定版本？", "references": ["LLM/动手学大模型应用开发/C1/C1#43"]}
-{"question": "产品上线后，如何进行用户体验优化？", "references": ["LLM/动手学大模型应用开发/C1/C1#43"]}
-{"question": "AdaLoRA 是如何通过动态调整秩来平衡模型学习效果和计算资源的？", "references": ["LLM/LLMBook(蓝宝书)#274"]}
-{"question": "在将真实边界框分配给锚框的算法中，完成一次分配后为什么要丢弃矩阵中对应的行和列？", "references": ["深度学习/动手学深度学习#1118"]}
-{"question": "DoReMi方法如何优化数据采样权重？", "references": ["LLM/LLMBook(蓝宝书)#146"]}
-{"question": "数据课程是什么？它如何应用于训练大语言模型？", "references": ["LLM/LLMBook(蓝宝书)#146"]}
-{"question": "Constitutional AI 算法是如何通过评价和修正阶段来确保生成回复符合人类价值观的？", "references": ["LLM/LLMBook(蓝宝书)#333"]}
-{"question": "在开放式生成任务中，贪心搜索可能会导致生成重复的句子。为了使模型输出更好地符合人类的主观偏好，应该使用什么数据对模型进行微调？", "references": ["LLM/LLMBook(蓝宝书)#306", "LLM/LLMBook(蓝宝书)#364"]}
-{"question": "在微调过程中，ReAct方法与Standard方法的主要处理链路差异是什么？", "references": ["文档与论文/Agent核心#41"]}
-{"question": "如何构建一个类似《西部世界》的沙盒模拟环境？", "references": ["LLM/LLMBook(蓝宝书)#497"]}
-{"question": "如何系统性地构建基于多智能体的应用？", "references": ["LLM/LLMBook(蓝宝书)#497"]}
-{"question": "多查询注意力机制的主要优势有哪些？", "references": ["LLM/LLMBook(蓝宝书)#179"]}
-{"question": "如果我要生成正态分布的随机数并查看张量的形状，代码中应该使用什么函数名和属性？", "references": ["深度学习/动手学深度学习#153", "深度学习/动手学深度学习#96"]}
-{"question": "OpenAI如何通过迭代部署策略来降低使用模型的潜在风险？", "references": ["LLM/LLMBook(蓝宝书)#60"]}
-{"question": "大语言模型在训练过程中出现的'灾难性遗忘'和'对齐税'在成因上有什么区别？", "references": ["LLM/LLMBook(蓝宝书)#529"]}
-{"question": "为什么LoRA在下游任务中只修改注意力权重而冻结MLP模块？", "references": ["文档与论文/LoRA#16"]}
-{"question": "过程监督奖励模型如何帮助选择最佳输出？", "references": ["LLM/LLMBook(蓝宝书)#332"]}
-{"question": "基于AI反馈的强化学习的目的是什么？", "references": ["LLM/LLMBook(蓝宝书)#332"]}
-{"question": "为什么在大语言模型的预训练语料中加入多语言文本是有益的？", "references": ["LLM/LLMBook(蓝宝书)#113"]}
-{"question": "ReAct 的推理轨迹具有什么特点，使其在消融实验中优于 IM 风格的提示？", "references": ["文档与论文/Agent核心#54"]}
+{"id": "q001", "type": "paraphrase", "question": "不想把二阶导矩阵整个算出来，怎么得到它和某个向量的乘积？", "evidence": ["不需要具体化完整的 Hessian 矩阵来做到这一点"]}
+{"id": "q002", "type": "paraphrase", "question": "用自己上一步的预测继续往后预测，为什么越往后越不准？", "evidence": ["事实是由于错误的累积"]}
+{"id": "q003", "type": "paraphrase", "question": "为什么固态硬盘随机写入小数据会很慢？", "evidence": ["块只能作为一个整体来写入"]}
+{"id": "q004", "type": "paraphrase", "question": "卷积层为什么需要很多个输出通道，而不是一个就够？", "evidence": ["我们可以将每个通道看作对不同特 征的响应"]}
+{"id": "q005", "type": "paraphrase", "question": "把一整句话压成一个固定向量再翻译，长句会出什么问题？", "evidence": ["它的长度就成了限制模型性能的瓶颈", "编码向量𝒖 的容量问题"]}
+{"id": "q006", "type": "paraphrase", "question": "强化学习这类任务为什么需要专门的分布式计算框架？", "evidence": ["增强学习的场景，对分布式计算框架的任务调度延迟"]}
+{"id": "q007", "type": "paraphrase", "question": "家里有两个孩子，已知一个是女孩，另一个也是女孩的概率是多少？", "evidence": ["已知其中一个是女孩"]}
+{"id": "q008", "type": "paraphrase", "question": "一步一步推理走错了没法回头，有什么办法能同时探索多条思路？", "evidence": ["思维树的每个节点对应一个思考步骤"]}
+{"id": "q009", "type": "paraphrase", "question": "能不能让大模型自己把简单指令改得更难，用来扩充训练数据？", "evidence": ["Evol-Instruct 方法是一种基于大语言模型的指令数 据复杂化技术", "使指令变得更加困难或者多样"]}
+{"id": "q010", "type": "paraphrase", "question": "生成下一个词时，怎么保证模型看不到后面的答案？", "evidence": ["解码器需要引入掩码自注意力"]}
+{"id": "q011", "type": "paraphrase", "question": "模型压到 2 比特之后效果掉得厉害，怎么补救？", "evidence": ["轻量化微调方法可以用于补偿量化大语言模型的性能损失"]}
+{"id": "q012", "type": "paraphrase", "question": "不用跑完整局游戏，就能更新策略的强化学习方法是什么？", "evidence": ["使用动态规划方法来提高采样的效", "时序差分学习 （ Temporal-Difference Learning ） 方法是蒙"]}
+{"id": "q013", "type": "paraphrase", "question": "GAN 的训练目标为什么常被说成两个人在下棋？", "evidence": ["受到自博弈论中的二人零和博弈", "最小化最大化游戏", "玩一个极小极大游戏"]}
+{"id": "q014", "type": "paraphrase", "question": "为什么把很多弱模型合在一起，效果会变好？从偏差和方差的角度解释", "evidence": ["集成学习往往能够“神奇”地提升弱分类器的性能"]}
+{"id": "q015", "type": "paraphrase", "question": "评估大模型对环境的影响，除了训练时耗的电，还要算哪些阶段？", "evidence": ["大多数关于人工智能和机器学习对环境影响的工作都集中在温室气体排放"]}
+{"id": "q016", "type": "paraphrase", "question": "为什么发布数据集时要附上说明文档？", "evidence": ["人们都明白文档记录的重要性"]}
+{"id": "q017", "type": "paraphrase", "question": "不改动预训练模型，只在它的输出上训练一个小网络，这叫什么？", "evidence": ["Probing方法对于预训练模型本身的权重是固定的"]}
+{"id": "q018", "type": "paraphrase", "question": "普通循环网络记不住很久以前的信息，后来是怎么改进的？", "evidence": ["LSTM可以对有价值的信息进行长 期记忆", "为了改善循环神经网络的长程依赖问题 ， 一种非常好的解决方案"]}
+{"id": "q019", "type": "paraphrase", "question": "RAG 检索回来的内容看着相关，其实没有答案，该怎么处理？", "evidence": ["The retriever returns chunks that look superficially relevant", "匹配到的强相关文本段并没有包含答案文本"]}
+{"id": "q020", "type": "paraphrase", "question": "数据集比内存还大时，Hugging Face 的库为什么还能很快读取？", "evidence": ["内存映射", "memory-mapped"]}
+{"id": "q021", "type": "paraphrase", "question": "训练分词器时，怎么决定先把哪两个字符合并？", "evidence": ["最常见的对属于", "共同出现次数最多的元素对"]}
+{"id": "q022", "type": "paraphrase", "question": "防止模型死记训练数据，训练时随机丢掉一部分神经元有什么道理？", "evidence": ["暂退法在前向传播过程中", "我们可以随机丢弃一部分神经元", "以一定的概率随机地 “临时丢弃”"]}
+{"id": "q023", "type": "paraphrase", "question": "为什么要给残差网络加一条直接相连的通路？", "evidence": ["残差网络的核心思想是", "残差映射在现实中往往更容易优化", "残差映射可以更容易地学习同一函数"]}
+{"id": "q024", "type": "paraphrase", "question": "先学习率小一点再慢慢升上去，这样做的好处是什么？", "evidence": ["预热阶段一般占整个训练步骤的", "7.2.3.2 学习率预热", "防止一开始发散"]}
+{"id": "q025", "type": "paraphrase", "question": "显存不够时，不保存中间激活值、反向时重新计算的做法叫什么？", "evidence": ["也称为梯度检查点", "激活重计算在前向传播时仅保存"]}
+{"id": "q026", "type": "term", "question": "KL 散度为什么不是对称的？", "evidence": ["但不满足对称性和三角不等式", "因为 KL 散度是一种非对称"]}
+{"id": "q027", "type": "term", "question": "nn.Linear 替代手写的 weights 和 bias", "evidence": ["PyTorch的线性层类"]}
+{"id": "q028", "type": "term", "question": "enable_nested_tensor 是做什么的？", "evidence": ["model.encoder.transformer.layers.enable_nested_tensor"]}
+{"id": "q029", "type": "term", "question": "QuantStub 和 DeQuantStub 怎么用？", "evidence": ["import QuantStub, DeQuantStub"]}
+{"id": "q030", "type": "term", "question": "Adadelta 需要维护哪两个状态变量？", "evidence": ["Adadelta需要为每个变量维护两个状态变量"]}
+{"id": "q031", "type": "term", "question": "动量法里的速度变量怎么初始化和更新？", "evidence": ["动量方法需要维护一组辅助变量，即速度"]}
+{"id": "q032", "type": "term", "question": "GloVe 和跳元模型有什么关系？", "evidence": ["带全局语料统计的跳元模型"]}
+{"id": "q033", "type": "term", "question": "TimeWeightedPostprocessor 的 time_decay 参数", "evidence": ["TimeWeightedPostprocessor(time_decay"]}
+{"id": "q034", "type": "term", "question": "LlamaIndex 如何把图片和文字一起发给模型？", "evidence": ["LlamaIndex supports text, images, and audio inside ChatMessages"]}
+{"id": "q035", "type": "term", "question": "TensorFlow Lite 和 TensorFlow Mobile 的关系", "evidence": ["TensorFlow Lite应该被视为TensorFlow Mobile的升级版"]}
+{"id": "q036", "type": "term", "question": "用 TensorFlow 搭建 VGG16 的代码", "evidence": ["def get_weight_variable(shape)"]}
+{"id": "q037", "type": "term", "question": "文心一言的 temperature 能不能设成 0？", "evidence": ["temperature 参数要求范围为 (0, 1.0]"]}
+{"id": "q038", "type": "term", "question": "用智谱 GLM 的 SDK 调用对话接口", "evidence": ["def gen_glm_params(prompt)"]}
+{"id": "q039", "type": "term", "question": "神经图灵机由哪些部分组成？", "evidence": ["神经图灵机 （", "神经图灵机（"]}
+{"id": "q040", "type": "term", "question": "信念传播算法分哪两步？", "evidence": ["信念传播算法的第 1 步"]}
+{"id": "q041", "type": "term", "question": "奇异值分解和 A^T A 的特征值是什么关系？", "evidence": ["的特征向量构成正交矩阵$V$的列"]}
+{"id": "q042", "type": "term", "question": "多分类 LDA 的求解步骤", "evidence": ["计算数据集中每个类别样本的均值向", "LDA算法降维流程如下"]}
+{"id": "q043", "type": "term", "question": "sklearn 里的 SelectFromModel 怎么用来选特征？", "evidence": ["from sklearn.feature_selection import SelectFromModel"]}
+{"id": "q044", "type": "term", "question": "PPO 在 RLHF 里起什么作用？", "evidence": ["就可以使用 PPO 算法来进行强化学习训练"]}
+{"id": "q045", "type": "term", "question": "用 transformers 的 Trainer 做预训练", "evidence": ["我们使用 transformers 提供的 Trainer 类进行训练", "trainer = Trainer(**kwargs)"]}
+{"id": "q046", "type": "term", "question": "Word2Vec 的核心思想", "evidence": ["Word2Vec是一种流行的词嵌入"]}
+{"id": "q047", "type": "term", "question": "旋转位置编码 RoPE 的原理", "evidence": ["巧妙地使用了基于绝对位置信息的旋转矩阵", "RoPE位置编码可以有效地捕捉"]}
+{"id": "q048", "type": "term", "question": "DPO 直接偏好优化和 PPO 有什么不同？", "evidence": ["DPO 的核心思路是", "是一种不需要强化学习的对齐算法", "直接偏好优化（DPO）是后来发展出的"]}
+{"id": "q049", "type": "crosslingual", "question": "Transformer 原论文用了什么训练数据和词表大小？", "evidence": ["standard WMT 2014 English-German dataset"]}
+{"id": "q050", "type": "crosslingual", "question": "缩放点积注意力为什么要除以维度的平方根？", "evidence": ["we suspect that for large values of", "pushing the softmax function into regions", "除以√"]}
+{"id": "q051", "type": "crosslingual", "question": "LoRA 在训练样本很少时表现怎么样？", "evidence": ["performance of different adaptation approaches in the low-data regime"]}
+{"id": "q052", "type": "crosslingual", "question": "RAG 论文里的维基百科是怎么切分的？", "evidence": ["split into disjoint 100-word chunks"]}
+{"id": "q053", "type": "crosslingual", "question": "ReAct 在网上购物任务上提升了多少？", "evidence": ["additional sparse reasoning, ReAct achieves significantly better performance"]}
+{"id": "q054", "type": "crosslingual", "question": "Toolformer 有什么局限？", "evidence": ["Toolformer currently does not support tool use in a chain"]}
+{"id": "q055", "type": "crosslingual", "question": "怎样借助经典规划器让大模型做长期规划？", "evidence": ["relying on an external classical planner"]}
+{"id": "q056", "type": "crosslingual", "question": "把强化学习的训练过程蒸馏进一个网络是什么思路？", "evidence": ["distilled into a neural network by performing behavioral cloning", "applies the same idea to cross-episode trajectories"]}
+{"id": "q057", "type": "crosslingual", "question": "智能体的长期记忆一般怎么存储和检索？", "evidence": ["Long-term memory as the external vector store", "leveraging an external vector store and fast retrieval"]}
+{"id": "q058", "type": "crosslingual", "question": "RAG-Sequence 和 RAG-Token 有什么区别？", "evidence": ["RAG-Sequence model uses the same retrieved document", "RAG-Token model we can draw a different latent document"]}
+{"id": "q059", "type": "crosslingual", "question": "LoRA 的两个低秩矩阵分别怎么初始化？", "evidence": ["random Gaussian initialization for", "使用随机高斯初始化"]}
+{"id": "q060", "type": "crosslingual", "question": "LlamaIndex 怎么自定义使用的大模型？", "evidence": ["example snippet of customizing the LLM being used"]}
+{"id": "q061", "type": "term", "question": "vLLM 的 PagedAttention 是如何减少显存碎片的？", "evidence": ["引入了操作系统中显存分页管理的方法"]}
+{"id": "q062", "type": "unanswerable", "question": "Mamba 的选择性状态空间比 Transformer 快在哪里？", "evidence": []}
+{"id": "q063", "type": "unanswerable", "question": "怎样用 LangGraph 的 checkpointer 恢复中断的对话？", "evidence": []}
+{"id": "q064", "type": "unanswerable", "question": "A2A 协议里的 Agent Card 有什么用？", "evidence": []}
+{"id": "q065", "type": "term", "question": "GRPO 一定要有奖励模型吗？", "evidence": ["GRPO 可以从任何可以评估回复质量的"]}
+{"id": "q066", "type": "unanswerable", "question": "SGLang 的 RadixAttention 怎么复用前缀缓存？", "evidence": []}
+{"id": "q067", "type": "unanswerable", "question": "Muon 优化器和 AdamW 有什么区别？", "evidence": []}
+{"id": "q068", "type": "unanswerable", "question": "ColBERT 的迟交互是怎么打分的？", "evidence": []}

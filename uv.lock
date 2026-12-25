@@ -591,11 +591,13 @@ name = "kaistudy"
 version = "2.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "httpx" },
     { name = "mcp" },
     { name = "openai" },
     { name = "pymupdf4llm" },
     { name = "python-dotenv" },
     { name = "qdrant-client" },
+    { name = "typing-extensions" },
 ]
 
 [package.dev-dependencies]
@@ -605,11 +607,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.28" },
     { name = "mcp", specifier = ">=2.4,<3" },
     { name = "openai", specifier = ">=3.0,<4" },
     { name = "pymupdf4llm", specifier = ">=2.3,<3" },
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "qdrant-client", specifier = ">=1.15,<2" },
+    { name = "typing-extensions", specifier = ">=4.12" },
 ]
 
 [package.metadata.requires-dev]

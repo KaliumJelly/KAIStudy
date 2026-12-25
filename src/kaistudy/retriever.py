@@ -1,4 +1,4 @@
-"""混合检索：BM25 和向量各召回一批，用 RRF 按名次融合。"""
+"""混合检索：BM25 和向量各召回一批，RRF 按名次融合，再用专门的模型重排。"""
 from __future__ import annotations
 
 import logging
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from kaistudy.bm25 import BM25
 from kaistudy.config import Settings
 from kaistudy.corpus import Chunk, load_chunks
+from kaistudy.rerank import Reranker
 from kaistudy.vectors import Embedder, VectorStore
 
 logger = logging.getLogger(__name__)
@@ -29,8 +30,8 @@ def rrf(rankings: Iterable[list[str]]) -> list[str]:
 @dataclass(frozen=True)
 class SearchResult:
     chunks: list[Chunk]
-    # 向量召回不可用时为原因，此时结果只来自 BM25
-    degraded: str | None = None
+    # 向量召回或重排不可用时的说明，此时结果仍可用，但质量会下降
+    warning: str | None = None
 
 
 class Retriever:
@@ -38,20 +39,32 @@ class Retriever:
         self,
         chunks: list[Chunk],
         vector_search: Callable[[str, int], list[str]],
+        rerank: Callable[[str, list[Chunk]], list[Chunk]] = lambda query, chunks: chunks,
     ):
         self._chunks = {chunk.id: chunk for chunk in chunks}
         self._ids = list(self._chunks)
         self._bm25 = BM25([chunk.search_text for chunk in chunks])
         self._vector_search = vector_search
+        self._rerank = rerank
 
     def search(self, query: str, top_k: int) -> SearchResult:
-        keyword = self.keyword_search(query, CANDIDATES)
+        warnings = []
+        routes = [self.keyword_search(query, CANDIDATES)]
         try:
-            vector = self.vector_search(query, CANDIDATES)
+            routes.append(self.vector_search(query, CANDIDATES))
         except Exception as exc:
-            logger.warning("向量召回失败，本次只用 BM25：%s", exc)
-            return SearchResult(self.to_chunks(keyword, top_k), degraded=str(exc))
-        return SearchResult(self.to_chunks(rrf([keyword, vector]), top_k))
+            warnings.append(f"向量召回不可用，只用了关键词召回：{exc}")
+
+        # 两路的候选全部交给重排，由它决定取舍。
+        chunks = self.to_chunks(rrf(routes), 2 * CANDIDATES)
+        try:
+            chunks = self._rerank(query, chunks)
+        except Exception as exc:
+            warnings.append(f"重排不可用，结果按融合名次排序：{exc}")
+
+        for warning in warnings:
+            logger.warning(warning)
+        return SearchResult(chunks[:top_k], "；".join(warnings) or None)
 
     def keyword_search(self, query: str, limit: int) -> list[str]:
         return [self._ids[i] for i in self._bm25.search(query, limit)]
@@ -96,5 +109,7 @@ def open_retriever(settings: Settings) -> Retriever:
         return Retriever(chunks, unavailable)
 
     return Retriever(
-        chunks, lambda query, limit: store.search(embedder.embed([query])[0], limit)
+        chunks,
+        lambda query, limit: store.search(embedder.embed([query])[0], limit),
+        Reranker(settings).rerank,
     )

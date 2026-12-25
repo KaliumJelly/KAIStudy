@@ -1,12 +1,13 @@
 """MCP 服务：search 找片段，read 读上下文。回答由调用方的 Agent 完成。"""
 from __future__ import annotations
 
-from typing import Annotated, TypedDict
+from typing import Annotated
 
 import anyio.to_thread
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
+from typing_extensions import TypedDict  # Python 3.12 之前 pydantic 不支持 typing.TypedDict
 
 from kaistudy.retriever import Retriever
 
@@ -56,9 +57,7 @@ def create_server(retriever: Retriever) -> MCPServer:
                 }
                 for chunk in found.chunks
             ],
-            "warning": f"向量召回不可用，结果只来自关键词匹配：{found.degraded}"
-            if found.degraded
-            else None,
+            "warning": found.warning,
         }
 
     @server.tool()

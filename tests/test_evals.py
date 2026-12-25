@@ -1,23 +1,18 @@
-from evals.run_retrieval import compare, load_questions, score, summarize
+from evals.run_retrieval import first_hit, load_questions, mcnemar, summarize
 
 
-def test_chunk_and_file_hits_are_counted_separately(chunks):
-    target, neighbour, other = chunks[1], chunks[0], chunks[3]
-    assert score([other, neighbour, target], [target]) == {"chunk": 3, "file": 2}
-    assert score([other], [target]) == {"chunk": None, "file": None}
+def test_evidence_matches_across_line_breaks(chunks):
+    assert first_hit(chunks, ["多头注意力 并行\n计算"]) == 2
+    assert first_hit(chunks, ["不存在的内容"]) is None
 
 
-def test_summary():
-    result = summarize([1, 4, None, 2])
-    assert (result["hit@1"], result["hit@3"], result["hit@5"]) == (0.25, 0.5, 0.75)
-    assert result["mrr@10"] == 0.4375
+def test_summary_and_paired_test():
+    assert summarize([1, 4, None, 2]) == {"hit@1": 0.25, "hit@5": 0.75, "recall": 0.75, "mrr@5": 0.4375}
+    assert summarize([12]) == {"hit@1": 0, "hit@5": 0, "recall": 1, "mrr@5": 0}
+    assert mcnemar([1, 1, None, 2], [1, None, None, None]) == (2, 0, 0.5)
 
 
-def test_compare_counts_only_disagreements():
-    assert compare([1, 1, None, 2], [1, None, None, None], 5) == {"wins": 2, "losses": 0, "p": 0.5}
-
-
-def test_question_set_is_complete():
+def test_questions_are_well_formed():
     questions = load_questions()
-    assert len(questions) == 200
-    assert all(q["question"] and q["references"] for q in questions)
+    assert len({q["id"] for q in questions}) == len(questions)
+    assert all(bool(q["evidence"]) == (q["type"] != "unanswerable") for q in questions)
