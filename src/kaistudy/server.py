@@ -57,9 +57,7 @@ def create_server(retriever: Retriever) -> MCPServer:
                 }
                 for chunk in found.chunks
             ],
-            "warning": f"向量召回不可用，结果只来自关键词匹配：{found.degraded}"
-            if found.degraded
-            else None,
+            "warning": found.warning,
         }
 
     @server.tool()
