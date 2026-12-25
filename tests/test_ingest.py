@@ -46,3 +46,9 @@ def test_ingest_reads_notebooks_and_skips_broken_files(settings):
 
 def test_radicals_become_ordinary_characters():
     assert restore_radicals("使⽤⻓⽂本") == "使用长文本"
+
+
+def test_garbled_blocks_are_skipped_but_single_bad_characters_are_kept():
+    readable = "这一段只有一个字符�坏了，其余内容都能正常阅读，不应该因此丢掉"
+    [chunk] = split("a.md", f"{readable}\n\n第1��第4�是������")
+    assert chunk.text == readable

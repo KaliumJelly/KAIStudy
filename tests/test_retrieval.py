@@ -33,13 +33,28 @@ def test_search_reports_when_vectors_fail(chunks):
         raise RuntimeError("超时")
 
     result = Retriever(chunks, broken).search("学习率", 5)
-    assert result.degraded == "超时"
+    assert "超时" in result.warning
     assert result.chunks[0].doc == "深度学习/优化.md"
+
+
+def test_rerank_decides_the_final_order(chunks):
+    retriever = Retriever(chunks, lambda query, limit: ["深度学习/优化.md#1"], lambda q, found: found[::-1])
+    plain = Retriever(chunks, lambda query, limit: ["深度学习/优化.md#1"])
+    assert retriever.search("位置编码", 5).chunks == plain.search("位置编码", 5).chunks[::-1]
+
+
+def test_search_survives_a_broken_reranker(chunks):
+    def broken(query, found):
+        raise RuntimeError("限流")
+
+    result = Retriever(chunks, lambda query, limit: ["LLM/transformer.md#1"], broken).search("注意力", 5)
+    assert result.chunks
+    assert "限流" in result.warning
 
 
 def test_open_without_index_falls_back_to_keywords(settings):
     result = open_retriever(settings).search("学习率", 5)
-    assert "kaistudy index" in result.degraded
+    assert "kaistudy index" in result.warning
     assert result.chunks
 
 

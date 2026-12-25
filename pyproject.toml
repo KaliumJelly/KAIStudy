@@ -1,15 +1,17 @@
 [project]
 name = "kaistudy"
 version = "2.0.0"
-description = "本地学习资料检索 MCP 服务：BM25 + 向量混合召回，RRF 融合"
+description = "本地学习资料检索 MCP 服务：BM25 + 向量混合召回，RRF 融合，模型重排"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "mcp>=2.4,<3",
+    "httpx>=0.28",
     "openai>=3.0,<4",
     "pymupdf4llm>=2.3,<3",
     "python-dotenv>=1.0",
     "qdrant-client>=1.15,<2",
+    "typing-extensions>=4.12",
 ]
 
 [project.scripts]
