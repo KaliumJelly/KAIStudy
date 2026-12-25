@@ -26,6 +26,8 @@ def percentile(values: list[float], q: float) -> float:
 def main() -> None:
     settings = load_settings()
     chunks, store = load_chunks(settings.chunks_file), VectorStore(settings)
+    index = store.load()
+    store.close()
     spent: dict[str, float] = {}
 
     def timed(name, func):
@@ -41,7 +43,7 @@ def main() -> None:
     def build(embedding_url: str, rerank_url: str) -> Retriever:
         embed = timed("向量化", Embedder(replace(settings, embedding_base_url=embedding_url)).embed)
         rerank = timed("重排", Reranker(replace(settings, rerank_url=rerank_url)).rerank)
-        return Retriever(chunks, lambda query, n: store.search(embed([query])[0], n), rerank)
+        return Retriever(chunks, lambda query, n: index.search(embed([query])[0], n), rerank)
 
     normal = build(settings.embedding_base_url, settings.rerank_url)
     questions = random.Random(0).sample([q["question"] for q in load_questions()], SAMPLE)
@@ -91,12 +93,19 @@ def main() -> None:
                 flush=True,
             )
 
-    print("本进程占用向量库时，另开一个进程检索")
-    second = subprocess.run(
-        [sys.executable, "-c", "from kaistudy.cli import main; main()", "search", questions[0]],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    print("同时启动 3 个进程检索")
+    command = [sys.executable, "-c", "from kaistudy.cli import main; main()", "search", questions[0]]
+    start = time.perf_counter()
+    running = [
+        subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8")
+        for _ in range(3)
+    ]
+    outputs = [process.communicate()[0] for process in running]
+    degraded = sum("[注意]" in output for output in outputs)
+    print(
+        f"  {sum(p.returncode == 0 for p in running)} 个成功，{degraded} 个降级，"
+        f"结果一致：{len(set(outputs)) == 1}，全部完成用时 {time.perf_counter() - start:.1f} 秒"
     )
-    print(f"  退出码 {second.returncode}，输出开头：{second.stdout[:200]!r}")
 
 
 if __name__ == "__main__":

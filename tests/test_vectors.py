@@ -1,6 +1,7 @@
 from qdrant_client import QdrantClient
 
 from kaistudy.corpus import Chunk
+from kaistudy.retriever import open_retriever
 from kaistudy.vectors import VectorStore
 
 
@@ -17,7 +18,7 @@ def test_sync_only_embeds_what_changed(settings, chunks):
     store = VectorStore(settings, QdrantClient(":memory:"))
     embed = FakeEmbedder()
     assert store.sync(chunks, embed, 2) == {"added": 5, "deleted": 0, "total": 5}
-    assert set(store.search([1.0, 1.0, 0.0, 0.0], 2)) == {"深度学习/优化.md#0", "深度学习/优化.md#1"}
+    assert set(store.load().search([1.0, 1.0, 0.0, 0.0], 2)) == {"深度学习/优化.md#0", "深度学习/优化.md#1"}
 
     changed = [*chunks[:3], Chunk("深度学习/优化.md", 0, "学习率预热", "第一章")]
     embed.texts.clear()
@@ -49,3 +50,14 @@ def test_index_persists_on_disk(settings, chunks):
     store.sync(chunks, FakeEmbedder(), 2)
     store.close()
     assert VectorStore(settings).count() == 5
+
+
+def test_clients_share_the_index(settings, chunks, monkeypatch):
+    store = VectorStore(settings)
+    store.sync(chunks, FakeEmbedder(), 2)
+    store.close()
+    monkeypatch.setattr("kaistudy.vectors.Embedder.embed", lambda self, texts: [[1.0, 1.0, 0.0, 0.0]])
+    monkeypatch.setattr("kaistudy.rerank.Reranker.rerank", lambda self, query, chunks: chunks)
+    first, second = open_retriever(settings), open_retriever(settings)
+    assert first.search("学习率", 2).warning is None
+    assert second.search("学习率", 2).warning is None

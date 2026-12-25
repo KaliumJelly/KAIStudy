@@ -1,11 +1,12 @@
 """向量化（OpenAI 兼容接口）和向量库（Qdrant）。"""
 from __future__ import annotations
 
-import threading
+import time
 import uuid
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 
+import numpy as np
 from openai import OpenAI
 from qdrant_client import QdrantClient, models
 
@@ -14,15 +15,17 @@ from kaistudy.corpus import Chunk
 
 
 class Embedder:
-    def __init__(self, settings: Settings):
+    """默认的超时和重试次数用于检索，接口卡住时约 10 秒放弃；建索引可以等更久。"""
+
+    def __init__(self, settings: Settings, timeout: float = 5, max_retries: int = 1):
         if not settings.embedding_api_key:
             raise RuntimeError("没有找到环境变量 Qwen_API（阿里云百炼的 API Key）")
         self._settings = settings
         self._client = OpenAI(
             api_key=settings.embedding_api_key,
             base_url=settings.embedding_base_url,
-            timeout=30,
-            max_retries=5,
+            timeout=timeout,
+            max_retries=max_retries,
         )
 
     def embed(self, texts: list[str]) -> list[list[float]]:
@@ -36,39 +39,46 @@ class Embedder:
         return [row.embedding for row in sorted(response.data, key=lambda row: row.index)]
 
 
+class VectorIndex:
+    """读进内存的全部向量。片段只有一万左右，直接逐个比较只要几毫秒。"""
+
+    def __init__(self, ids: list[str], vectors: list[list[float]]):
+        self._ids = ids
+        matrix = np.asarray(vectors, dtype=np.float32)
+        self._matrix = matrix / np.linalg.norm(matrix, axis=1, keepdims=True)
+
+    def search(self, vector: list[float], limit: int) -> list[str]:
+        scores = self._matrix @ np.asarray(vector, dtype=np.float32)
+        return [self._ids[i] for i in np.argsort(-scores, kind="stable")[:limit]]
+
+
 class VectorStore:
     """只存向量和片段 id，正文以 chunks.jsonl 为准。"""
 
     def __init__(self, settings: Settings, client: QdrantClient | None = None):
         self._collection = settings.collection
         self._dimensions = settings.embedding_dimensions
-        # 本地模式不是线程安全的，用锁保护。
-        self._lock = threading.Lock()
         if client is not None:
             self._client = client
         elif settings.qdrant_url:
             self._client = QdrantClient(url=settings.qdrant_url)
         else:
             settings.index_dir.mkdir(parents=True, exist_ok=True)
-            self._client = QdrantClient(
-                path=str(settings.index_dir), force_disable_check_same_thread=True
-            )
+            self._client = _open_local(str(settings.index_dir))
 
     def close(self) -> None:
         self._client.close()
 
     def count(self) -> int:
-        with self._lock:
-            if not self._client.collection_exists(self._collection):
-                return 0
-            return self._client.count(self._collection).count
+        if not self._client.collection_exists(self._collection):
+            return 0
+        return self._client.count(self._collection).count
 
-    def search(self, vector: list[float], limit: int) -> list[str]:
-        with self._lock:
-            points = self._client.query_points(
-                self._collection, query=vector, limit=limit, with_payload=True
-            ).points
-        return [point.payload["chunk_id"] for point in points]
+    def load(self) -> VectorIndex:
+        if self.count() == 0:
+            raise RuntimeError("还没有向量索引，请先运行 kaistudy index")
+        points = list(self._scroll(with_payload=True, with_vectors=True))
+        return VectorIndex([p.payload["chunk_id"] for p in points], [p.vector for p in points])
 
     def sync(
         self,
@@ -89,7 +99,7 @@ class VectorStore:
                 ),
             )
         wanted = {_point_id(chunk): chunk for chunk in chunks}
-        existing = set(self._existing_ids())
+        existing = {str(point.id) for point in self._scroll(with_payload=False)}
         stale = list(existing - wanted.keys())
         missing = [(pid, chunk) for pid, chunk in wanted.items() if pid not in existing]
 
@@ -112,15 +122,27 @@ class VectorStore:
                 on_progress(done, len(missing))
         return {"added": len(missing), "deleted": len(stale), "total": len(wanted)}
 
-    def _existing_ids(self) -> Iterator[str]:
+    def _scroll(self, **options) -> Iterator[models.Record]:
         offset = None
         while True:
             points, offset = self._client.scroll(
-                self._collection, limit=1000, offset=offset, with_payload=False
+                self._collection, limit=1000, offset=offset, **options
             )
-            yield from (str(point.id) for point in points)
+            yield from points
             if offset is None:
                 return
+
+
+def _open_local(path: str) -> QdrantClient:
+    """本地文件同一时间只能由一个进程打开。别的进程读完就会放开，所以稍等再试。"""
+    deadline = time.monotonic() + 15
+    while True:
+        try:
+            return QdrantClient(path=path, force_disable_check_same_thread=True)
+        except RuntimeError as exc:
+            if "already accessed" not in str(exc) or time.monotonic() > deadline:
+                raise
+            time.sleep(0.3)
 
 
 def _point_id(chunk: Chunk) -> str:
