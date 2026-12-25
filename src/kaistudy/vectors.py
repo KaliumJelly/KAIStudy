@@ -12,8 +12,6 @@ from qdrant_client import QdrantClient, models
 from kaistudy.config import Settings
 from kaistudy.corpus import Chunk
 
-MAX_EMBEDDING_CHARS = 3000
-
 
 class Embedder:
     def __init__(self, settings: Settings):
@@ -31,7 +29,7 @@ class Embedder:
         """texts 的条数不能超过 embedding_batch_size。"""
         response = self._client.embeddings.create(
             model=self._settings.embedding_model,
-            input=[text[:MAX_EMBEDDING_CHARS] for text in texts],
+            input=texts,
             dimensions=self._settings.embedding_dimensions,
             encoding_format="float",
         )
@@ -39,7 +37,7 @@ class Embedder:
 
 
 class VectorStore:
-    """只存向量和片段 id，正文以 chunks 目录为准。"""
+    """只存向量和片段 id，正文以 chunks.jsonl 为准。"""
 
     def __init__(self, settings: Settings, client: QdrantClient | None = None):
         self._collection = settings.collection
@@ -81,7 +79,7 @@ class VectorStore:
     ) -> dict[str, int]:
         """让向量库与 chunks 一致：只为新增或改动的片段计算向量，并删除过期的。
 
-        点 id 由片段 id 和正文算出，所以中断后重新运行会从断点继续。
+        点 id 由片段 id 和检索文本算出，所以中断后重新运行会从断点继续。
         """
         if not self._client.collection_exists(self._collection):
             self._client.create_collection(
@@ -101,7 +99,7 @@ class VectorStore:
         batches = [missing[i : i + batch_size] for i in range(0, len(missing), batch_size)]
         done = 0
         with ThreadPoolExecutor(max_workers=4) as pool:
-            vectors = pool.map(lambda batch: embed([chunk.text for _, chunk in batch]), batches)
+            vectors = pool.map(lambda batch: embed([chunk.search_text for _, chunk in batch]), batches)
             for batch, batch_vectors in zip(batches, vectors, strict=True):
                 self._client.upsert(
                     self._collection,
@@ -126,4 +124,4 @@ class VectorStore:
 
 
 def _point_id(chunk: Chunk) -> str:
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{chunk.id}:{chunk.text_hash}"))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{chunk.id}\n{chunk.search_text}"))

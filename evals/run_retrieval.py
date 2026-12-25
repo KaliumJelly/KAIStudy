@@ -76,7 +76,7 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = load_settings()
-    chunks = load_chunks(settings.chunks_dir)
+    chunks = load_chunks(settings.chunks_file)
     by_id = {chunk.id: chunk for chunk in chunks}
     questions = load_questions()
 

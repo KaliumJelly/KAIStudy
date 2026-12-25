@@ -8,14 +8,11 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
-from kaistudy.retriever import Retriever, join_overlapping
-
-EXCERPT_CHARS = 1200
-READ_CHARS = 12_000
+from kaistudy.retriever import Retriever
 
 INSTRUCTIONS = """\
 检索用户的个人学习资料库，内容是机器学习、深度学习、大模型和 PyTorch 的书籍、教程与论文。
-先用 search 找到相关片段；片段不完整或需要上下文时，用 read 读取它前后的原文。
+先用 search 找到相关片段；需要上下文时，用 read 读取它前后的原文。
 引用资料时请注明 source 和 heading。"""
 
 
@@ -24,7 +21,6 @@ class Hit(TypedDict):
     source: str
     heading: str
     text: str
-    truncated: bool
 
 
 class SearchOutput(TypedDict):
@@ -38,7 +34,6 @@ class ReadOutput(TypedDict):
     first_id: str
     last_id: str
     text: str
-    truncated: bool
 
 
 def create_server(retriever: Retriever) -> MCPServer:
@@ -57,8 +52,7 @@ def create_server(retriever: Retriever) -> MCPServer:
                     "id": chunk.id,
                     "source": chunk.doc,
                     "heading": chunk.heading,
-                    "text": chunk.text[:EXCERPT_CHARS],
-                    "truncated": len(chunk.text) > EXCERPT_CHARS,
+                    "text": chunk.text,
                 }
                 for chunk in found.chunks
             ],
@@ -78,15 +72,13 @@ def create_server(retriever: Retriever) -> MCPServer:
             chunks = retriever.read(id, before, after)
         except KeyError:
             raise ToolError(f"没有这个片段：{id}。请使用 search 返回的 id。") from None
-        text = join_overlapping([chunk.text for chunk in chunks])
         center = next(chunk for chunk in chunks if chunk.id == id)
         return {
             "source": center.doc,
             "heading": center.heading,
             "first_id": chunks[0].id,
             "last_id": chunks[-1].id,
-            "text": text[:READ_CHARS],
-            "truncated": len(text) > READ_CHARS,
+            "text": "\n\n".join(chunk.text for chunk in chunks),
         }
 
     return server

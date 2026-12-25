@@ -1,4 +1,4 @@
-"""命令行入口：kaistudy index / search / serve。"""
+"""命令行入口：kaistudy ingest / index / search / serve。"""
 from __future__ import annotations
 
 import argparse
@@ -7,13 +7,14 @@ import sys
 
 from kaistudy.config import Settings, load_settings
 from kaistudy.corpus import load_chunks
+from kaistudy.ingest import ingest
 from kaistudy.retriever import open_retriever
 from kaistudy.server import create_server
 from kaistudy.vectors import Embedder, VectorStore
 
 
 def build_index(settings: Settings) -> None:
-    chunks = load_chunks(settings.chunks_dir)
+    chunks = load_chunks(settings.chunks_file)
     embedder = Embedder(settings)
     store = VectorStore(settings)
     try:
@@ -42,6 +43,7 @@ def print_search(settings: Settings, query: str, top_k: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="kaistudy", description="本地学习资料检索")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("ingest", help="把 data/raw 的资料转成 Markdown 并切分")
     commands.add_parser("index", help="建立或增量更新向量索引")
     search = commands.add_parser("search", help="在终端试一次检索")
     search.add_argument("query")
@@ -57,7 +59,9 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
 
     settings = load_settings()
-    if args.command == "index":
+    if args.command == "ingest":
+        print(f"共 {len(ingest(settings))} 个片段")
+    elif args.command == "index":
         build_index(settings)
     elif args.command == "search":
         print_search(settings, args.query, args.top_k)

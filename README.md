@@ -29,6 +29,7 @@ flowchart LR
 ```bash
 uv sync
 cp .env.example .env     # 填写 EMBEDDING_API_KEY
+uv run kaistudy ingest   # 处理 data/raw 下的资料，首次转换 PDF 较慢
 uv run kaistudy index    # 建立索引；资料变动后重新运行，只处理有变化的部分
 uv run kaistudy search "多头注意力为什么要除以根号 d"
 ```
@@ -50,26 +51,21 @@ uv run kaistudy search "多头注意力为什么要除以根号 d"
 
 ## 资料处理
 
-资料放在 `data/` 下，不进入 git：
+资料放在 `data/raw/` 下，支持 Markdown、Notebook 和 PDF，不进入 git。
 
-```text
-data/
-├── raw/          原始 PDF、Markdown、Notebook
-├── processed/    清洗后的 Markdown（*_cleaned.md）
-├── chunks/       分块结果
-└── index/        向量索引
+```mermaid
+flowchart LR
+    R[data/raw<br/>原始资料] -->|统一转成 Markdown| M[data/markdown] -->|切分| C[data/chunks.jsonl] -->|向量化| I[data/index]
 ```
 
-重新处理资料需要额外依赖：
+`kaistudy ingest` 完成前两步，`kaistudy index` 完成最后一步。
 
-```bash
-uv sync --extra ingest
-uv run python -m kaistudy.ingest.pdf_to_md
-uv run python -m kaistudy.ingest.clean
-uv run python -m kaistudy.ingest.chunk
-```
+- **切分**：按标题、段落和代码块组成约 800 字的片段，上限 1200 字，片段之间不重叠；超过上限的段落或代码从换行或句末切开。检索时会带上文件名和所在标题。
+- **清理**：只有两处。删除超过 1 万字的单个段落或代码块（都是运行日志和内嵌的图片、脚本数据）；把 PDF 中的部首字符换回普通汉字（`⽤` → `用`），否则关键词搜不到。
 
 ## 评测
+
+> 切分方式已更换，现有题目标注的片段 id 对不上新片段，换题之前评测无法运行。
 
 200 道题，每题标注了答案所在的片段。命中分两种口径：
 
