@@ -1,32 +1,23 @@
-# 密钥文件
-GLM_API.txt
-DeepSeek_API.txt
-*.txt
-!requirements*.txt
+# 密钥
+.env
+*_API.txt
 
-# 数据目录（体积过大 / 本地生成）
-storage2/
-Data2/
-app_cache/
+# 本地资料、索引和含原文的评测集
 data/
-eval_outputs/
+storage2/
 
-# 评估中间文件
-eval_dataset*.json
-eval_dataset*.jsonl
-*_failed_samples.jsonl
-*_checkpoint.json
+# 评测逐题明细（含资料原文），只提交汇总
+evals/runs/
 
 # Python
+.venv/
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
 .pytest_cache/
+dist/
 
-# 环境变量
-.env
-
-# 系统文件
+# 编辑器和系统文件
+.idea/
+.vscode/
 .DS_Store
 Thumbs.db
