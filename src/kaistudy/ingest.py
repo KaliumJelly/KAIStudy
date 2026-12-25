@@ -27,6 +27,10 @@ MAX_GARBLED = 0.05  # 乱码字符超过这个比例，整块就读不通了
 
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*$")
+_MARKED_H1 = re.compile(r"^#\s+(\*\*|<u>|<mark>)", re.MULTILINE)
+# 标题里的格式符号：加粗、HTML 标签、[[锚点]]、[¶](...) 永久链接、行首多余的 #
+_MARKUP = re.compile(r"\*\*|</?(?:u|mark|su[bp])>|\[\[.*?\]\]|\[¶\]\(.*?\)|^[#\s]+")
+_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 # PDF 字体常把普通汉字映射成外形相同的部首字符。⼀ 这类用 NFKC 就能还原，其余的列在表里。
 _KANGXI = re.compile(r"[\u2f00-\u2fd5]")
 _RADICALS = str.maketrans("⺠⻁⻄⻅⻆⻉⻓⻔⻚⻛⻜⻝⻢⻥⻩⻬", "民虎西见角贝长门页风飞食马鱼黄齐")
@@ -92,6 +96,9 @@ def split(doc: str, markdown: str) -> list[Chunk]:
     path: dict[int, str] = {}  # 当前所在的各级标题
     parts: list[str] = []
     heading = ""
+    # PDF 正文代码里的注释（# 计算损失）会混成一级标题。书里真正的一级标题带加粗等字体标记，
+    # 所以只要全书有带标记的一级标题，不带标记的就当作正文。
+    comments = doc.endswith(".pdf") and bool(_MARKED_H1.search(markdown))
 
     def flush() -> None:
         if parts:
@@ -99,12 +106,14 @@ def split(doc: str, markdown: str) -> list[Chunk]:
             parts.clear()
 
     for block in filter(_is_usable, _blocks(markdown)):
+        if comments and block.level == 1 and not _MARKED_H1.match(block.text):
+            block = Block(block.text)
         size = sum(len(part) + 2 for part in parts)
         if (block.level and size >= MIN_CHARS) or size + len(block.text) > MAX_CHARS:
             flush()
         if block.level:
             path = {level: title for level, title in path.items() if level < block.level}
-            path[block.level] = _HEADING.match(block.text)[2]
+            path[block.level] = _clean_title(_HEADING.match(block.text)[2])
         if not parts:
             heading = " > ".join(path.values())
         *full, rest = _pieces(block.text)
@@ -116,6 +125,10 @@ def split(doc: str, markdown: str) -> list[Chunk]:
             flush()
     flush()
     return chunks
+
+
+def _clean_title(title: str) -> str:
+    return " ".join(_LINK.sub(r"\1", _MARKUP.sub("", title)).split())
 
 
 def _is_usable(block: Block) -> bool:
