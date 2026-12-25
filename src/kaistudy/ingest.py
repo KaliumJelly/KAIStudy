@@ -1,8 +1,9 @@
 """资料处理：data/raw 下的文件 → Markdown → 片段。
 
-只做两处清理，都是因为不处理会直接影响检索：
+只做三处清理，都是因为不处理会直接影响检索：
 1. 删除超长块（运行日志、内嵌图片数据）；
-2. 把 PDF 抽取出的康熙部首字符换回普通汉字（⽤ → 用），否则搜不到。
+2. 把 PDF 抽取出的康熙部首字符换回普通汉字（⽤ → 用），否则搜不到；
+3. 跳过乱码块（PDF 字体损坏，字符还原不出来）。
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ TARGET_CHARS = 800  # 片段攒到这个长度就收尾
 MAX_CHARS = 1200  # 单个片段的上限
 MIN_CHARS = 200  # 比这短时不在标题处断开，避免只剩一个标题的片段
 NOISE_CHARS = 10_000  # 没有哪个正常的段落或代码块会这么长
+MAX_GARBLED = 0.05  # 乱码字符超过这个比例，整块就读不通了
 
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*$")
@@ -96,7 +98,7 @@ def split(doc: str, markdown: str) -> list[Chunk]:
             chunks.append(Chunk(doc, len(chunks), "\n\n".join(parts), heading))
             parts.clear()
 
-    for block in _blocks(markdown):
+    for block in filter(_is_usable, _blocks(markdown)):
         size = sum(len(part) + 2 for part in parts)
         if (block.level and size >= MIN_CHARS) or size + len(block.text) > MAX_CHARS:
             flush()
@@ -116,6 +118,11 @@ def split(doc: str, markdown: str) -> list[Chunk]:
     return chunks
 
 
+def _is_usable(block: Block) -> bool:
+    size = len(block.text)
+    return size <= NOISE_CHARS and block.text.count("\ufffd") <= size * MAX_GARBLED
+
+
 def _blocks(markdown: str) -> Iterator[Block]:
     lines: list[str] = []
     fence = ""
@@ -123,7 +130,7 @@ def _blocks(markdown: str) -> Iterator[Block]:
     def take() -> Iterator[Block]:
         text = "\n".join(lines).strip("\n")
         lines.clear()
-        if text.strip() and len(text) <= NOISE_CHARS:
+        if text.strip():
             yield Block(text)
 
     for line in markdown.splitlines():
