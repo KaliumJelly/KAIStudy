@@ -1,150 +1,199 @@
 # KAIStudy
 
-把个人学习资料（书籍、教程、论文、Notebook）变成 Agent 可以调用的检索工具，通过 [MCP](https://modelcontextprotocol.io/) 提供服务。
+<p align="center">
+  <a href="./README.md"><img src="https://img.shields.io/badge/English-README-blue?style=for-the-badge" alt="English README"></a>
+  <a href="./README_ZH.md"><img src="https://img.shields.io/badge/中文-README-lightgrey?style=for-the-badge" alt="中文 README"></a>
+</p>
 
-KAIStudy 只负责找到原文，不生成回答，回答由调用它的 Agent 完成。
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/Protocol-MCP-111827?style=flat-square" alt="MCP">
+  <img src="https://img.shields.io/badge/Retrieval-Dense%20%2B%20BM25%20%2B%20Rerank-16A34A?style=flat-square" alt="Dense + BM25 + Rerank">
+  <img src="https://img.shields.io/badge/Vector%20DB-Qdrant-F97316?style=flat-square" alt="Qdrant">
+  <img src="https://img.shields.io/badge/Evaluation-Ablation%20%2B%20Stability-7E22CE?style=flat-square" alt="Ablation + Stability">
+</p>
 
-| 工具 | 作用 |
-|---|---|
-| `search(query, top_k)` | 返回最相关的原文片段、出处和标题 |
-| `read(id, before, after)` | 读取某个片段前后的原文 |
+KAIStudy is a local knowledge base retrieval tool for personal learning. It turns books, tutorials, papers, and notebooks into a knowledge source that agents can search, cite, and evaluate.
 
-## 检索流程
+It combines **Dense Retrieval + BM25**, merges the candidates with **RRF Fusion**, and reorders them with a **Rerank** step. The results are served through [MCP](https://modelcontextprotocol.io/) as two tools, `search` and `read`. KAIStudy only finds the source text; the calling agent writes the answer.
 
-```mermaid
-flowchart LR
-    Q[查询] --> B[BM25 关键词召回]
-    Q --> D[向量召回<br/>Qdrant]
-    B --> F[RRF 融合]
-    D --> F
-    F --> K[qwen3-rerank 重排]
-    K --> R[返回片段]
+---
+
+## Architecture
+
+<p align="center">
+  <img src="./docs/architecture.svg" alt="KAIStudy architecture">
+</p>
+
+---
+
+## Key Features
+
+- **Multi-path retrieval**: combines Dense Retrieval and BM25 Retrieval.
+- **RRF Fusion + Rerank**: merges both candidate lists, then reorders up to 60 candidates.
+- **MCP tools**: provides `search` and `read` to MCP-compatible clients and agents.
+- **Graceful degradation**: falls back to keyword retrieval when the embedding API is unavailable, and to the fusion order when the rerank API is unavailable. The reason is returned in `warning`.
+- **Multiple clients**: supports concurrent searches from several clients.
+- **Incremental indexing**: only reprocesses what changed when the source files are updated.
+
+---
+
+## Evaluation Results
+
+Retrieval is evaluated on 90 single-source questions over a knowledge base of 10,332 chunks.
+
+| Method | Hit@5 | Candidate Recall |
+|---|---:|---:|
+| BM25 | 43.3% | 66.7% |
+| BM25 + Rerank | 65.6% | 66.7% |
+| Dense | 64.4% | 92.2% |
+| Dense + Rerank | 87.8% | 92.2% |
+| BM25 + Dense + RRF Fusion | 68.9% | 93.3% |
+| **BM25 + Dense + RRF Fusion + Rerank** (default) | **86.7%** | **93.3%** |
+
+- **Hit@5**: share of questions with a passage that answers them in the top 5 results. **Candidate Recall**: share of questions with such a passage among the candidates before reranking.
+- Rerank raises the Hit@5 of hybrid retrieval from 68.9% to 86.7% (McNemar test, p < 0.001).
+- With reranking, hybrid and dense-only retrieval do not differ significantly (p = 1.00).
+
+| Stability | Result | Notes |
+|---|---:|---|
+| Success rate | **150 / 150** | 50 questions searched 3 times each, with identical top-5 results per question. |
+| Latency P50 / P95 | **4.47 / 7.18 s** | Rerank API: 3.85 / 6.01 s. |
+| Embedding API unresponsive | **12.4 s** | Still returns 5 results after degrading. |
+| Rerank API unresponsive | **11.5 s** | Still returns 5 results after degrading. |
+| 3 concurrent processes | **All succeeded** | No degradation, identical results. |
+
+---
+
+## Project Structure
+
+```text
+KAIStudy/
+├── src/kaistudy/                   # Core retrieval service
+│   ├── ingest.py                   # Markdown conversion, cleaning, and chunking
+│   ├── corpus.py                   # Chunk definition and I/O
+│   ├── bm25.py                     # BM25 keyword retrieval
+│   ├── vectors.py                  # Embedding, Qdrant storage, in-memory search
+│   ├── rerank.py                   # Candidate reranking
+│   ├── retriever.py                # Multi-path retrieval, RRF Fusion, degradation
+│   ├── server.py                   # MCP server: search and read
+│   ├── cli.py                      # Command-line entry point
+│   └── config.py                   # Environment-based settings
+│
+├── evals/                          # Evaluation scripts and data
+│   ├── questions.jsonl             # Evaluation set
+│   ├── questions_dev.jsonl         # Questions used during development
+│   ├── run_retrieval.py            # Retrieval ablation study
+│   ├── run_stability.py            # Latency, consistency, and fault tests
+│   ├── results.jsonl               # Recorded retrieval results
+│   └── judgments.md                # Relevance judgment log
+│
+├── docs/                           # Architecture diagrams
+├── tests/                          # Unit tests
+├── pyproject.toml
+├── uv.lock
+├── .env.example
+├── README.md
+└── README_ZH.md
 ```
 
-关键词召回 20 条，向量召回 40 条，全部交给重排。向量服务不可用时退回关键词召回，重排不可用时按融合名次返回，原因都写在 `warning` 里；接口卡住时约 10 秒放弃。
+---
 
-## 使用
+## Quick Start
 
-需要先安装 [uv](https://docs.astral.sh/uv/)，并把阿里云百炼的 API Key 设为系统环境变量 `Qwen_API`。向量模型默认是 `text-embedding-v4`，其他可选配置见 `.env.example`。
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/KaliumJelly/KAIStudy.git
+cd KAIStudy
+```
+
+### 2. Install dependencies
+
+Install [uv](https://docs.astral.sh/uv/) first, then run:
 
 ```bash
 uv sync
-uv run kaistudy ingest   # 处理 data/raw 下的资料，首次转换 PDF 较慢
-uv run kaistudy index    # 建立索引；资料变动后重新运行，只处理有变化的部分
-uv run kaistudy search "多头注意力为什么要除以根号 d"
 ```
 
-接入 MCP 客户端：
+### 3. Configure the API key
+
+The project reads an Alibaba Cloud Model Studio API key from the `Qwen_API` environment variable.
+
+Windows PowerShell:
+
+```powershell
+$env:Qwen_API="YOUR_API_KEY"
+```
+
+macOS / Linux:
+
+```bash
+export Qwen_API="YOUR_API_KEY"
+```
+
+See `.env.example` for optional settings such as API endpoints, models, and the data directory.
+
+---
+
+## Build the Local Knowledge Base
+
+### 1. Prepare source files
+
+Put PDF, Markdown, and Notebook files in `data/raw/`. This directory is not tracked by git.
+
+### 2. Process the files
+
+```bash
+uv run kaistudy ingest
+```
+
+Files are converted to Markdown, then split by headings, paragraphs, and code blocks into chunks of about 800 characters.
+
+### 3. Build the index
+
+```bash
+uv run kaistudy index
+```
+
+### 4. Try a search
+
+```bash
+uv run kaistudy search "Why does attention divide by the square root of d?"
+```
+
+---
+
+## MCP Tools
+
+| Tool | Description | Input | Output |
+|---|---|---|---|
+| `search` | Finds the source text most relevant to a question in the local knowledge base. | `query`, `top_k` | Chunk id, source, heading, and text |
+| `read` | Reads the text around a chunk. | `id`, `before`, `after` | Source, heading, and continuous text |
+
+Add this to your MCP client:
 
 ```json
 {
   "mcpServers": {
     "kaistudy": {
       "command": "uv",
-      "args": ["run", "--directory", "D:\\KAIStudy", "kaistudy", "serve"]
+      "args": ["run", "--directory", "/path/to/KAIStudy", "kaistudy", "serve"],
+      "env": { "Qwen_API": "YOUR_API_KEY" }
     }
   }
 }
 ```
 
-有些 MCP 客户端启动服务时不会传递系统环境变量，这时 `search` 会在 `warning` 里提示缺少 `Qwen_API`，需要在客户端配置的 `env` 中显式传入。
+Restart the server after running `ingest` or `index` again.
 
-服务启动时把向量全部读进内存，所以多个客户端可以同时使用。重新运行 `ingest` 或 `index` 之后，要重启服务才会用上新的内容。
+---
 
-## 资料处理
-
-资料放在 `data/raw/` 下，支持 Markdown、Notebook 和 PDF，不进入 git。
-
-```mermaid
-flowchart LR
-    R[data/raw<br/>原始资料] -->|统一转成 Markdown| M[data/markdown] -->|切分| C[data/chunks.jsonl] -->|向量化| I[data/index]
-```
-
-`kaistudy ingest` 完成前两步，`kaistudy index` 完成最后一步。
-
-- **切分**：按标题、段落和代码块组成约 800 字的片段，上限 1200 字，片段之间不重叠；超过上限的段落或代码从换行或句末切开。检索时会带上文件名和所在标题。
-- **清理**：只有三处。删除超过 1 万字的单个段落或代码块（都是运行日志和内嵌的图片、脚本数据）；把 PDF 中的部首字符换回普通汉字（`⽤` → `用`），否则关键词搜不到；跳过乱码超过 5% 的段落。
-
-## 评测
-
-`evals/questions.jsonl` 有 120 道题：换一种说法提问 26、术语 18、中文问英文资料 16、模糊提问 15、前提有误 15、需要综合多处资料 20、资料库里没有答案 10。最后两类留给 Agent 的端到端评测：综合多处的题需要拆开多次搜索，没有答案的题要看会不会拒答。下面的检索结果基于另外 90 道单一来源的题。
-
-每题标注答案所在的原文短语，片段里出现该短语就算命中，更换切分方式后不用重新标注。题目由 Claude 根据资料编写。
+## Evaluation
 
 ```bash
-uv run python -m evals.run_retrieval             # 三种召回，各自加和不加重排
-uv run python -m evals.run_retrieval --rescore   # 用 results.jsonl 重新算分，不调用 API
-uv run python -m evals.run_stability             # 耗时、一致性、接口故障
+uv run python -m evals.run_retrieval             # Retrieval ablation study
+uv run python -m evals.run_retrieval --rescore   # Rescore saved results without API calls
+uv run python -m evals.run_stability             # Stability tests
+uv run pytest                                    # Unit tests
 ```
-
-### 检索效果（2026-12-25，10,332 个片段）
-
-| 方案 | Hit@5 | 候选召回率 | 复核前 Hit@5 |
-|---|---|---|---|
-| BM25 | 43.3% | 66.7% | 35.6% |
-| BM25 + 重排 | 65.6% | 66.7% | 56.7% |
-| 向量 | 64.4% | 92.2% | 46.7% |
-| 向量 + 重排 | 87.8% | 92.2% | 80.0% |
-| 混合（RRF） | 68.9% | 93.3% | 57.8% |
-| **混合 + 重排**（`search` 使用） | **86.7%** | 93.3% | 76.7% |
-
-- Hit@5：前 5 条里有答案原文的题占比。候选召回率：重排前的候选（最多 60 条）里有答案原文的题占比。
-- **复核**：标准原文只标了一处出处，其他能回答问题的片段会被误判。因此对没找全的题，把各方案的前 5 条合并、隐去来源，由 Claude 判断能否直接回答，再统一重算。改判依据见 [`evals/judgments.md`](evals/judgments.md)。这是 AI 辅助判断，不是人工标注。
-- **重排的作用最大**：混合召回的 Hit@5 从 68.9% 升到 86.7%（McNemar 检验 p < 0.001）。
-- **混合与纯向量没有显著差异**：加重排后 86.7% 对 87.8%（p = 1.00）。保留关键词一路，是因为向量接口不可用时还能继续检索。
-
-各题型的 Hit@5：
-
-| 题型 | 题数 | BM25 + 重排 | 向量 + 重排 | 混合 + 重排 |
-|---|---|---|---|---|
-| 换一种说法 | 26 | 80.8% | 88.5% | 84.6% |
-| 术语 | 18 | 100% | 94.4% | 100% |
-| 中文问英文资料 | 16 | 25.0% | 75.0% | 75.0% |
-| 模糊提问 | 15 | 33.3% | 86.7% | 80.0% |
-| 前提有误 | 15 | 73.3% | 93.3% | 93.3% |
-
-每类只有 15 到 26 题，题型之间的差距只能看趋势。
-
-**看过第一次结果后做的两处调整**，所以上面的分数不是一次性盲测：
-
-1. 向量候选从 20 条增加到 40 条。第一次测试没命中的题，多数是答案没进候选。先在另一套旧题上确认没有变差，再重跑这 90 题：
-
-| 向量候选 | 候选召回率 | Hit@5 | 总耗时 P50 / P95 |
-|---|---|---|---|
-| 20 条 | 86.7% | 84.4% | 2.65 / 3.83 秒 |
-| **40 条**（现在使用） | 93.3% | 86.7% | 4.47 / 7.18 秒 |
-
-候选召回率的提升显著（p = 0.03）；Hit@5 新命中 4 题、丢失 2 题，不显著（p = 0.69）。代价是重排的片段更多，耗时更长。两次耗时不在同一时间测，接口本身的波动也有影响。
-
-2. 综合多处资料的 20 题最初计入总分，后来改为交给 Agent 评测。第一次测试时，单次检索能把每处都找全的占 45.0%；计入这些题，110 题的总 Hit@5 是 77.3%（原始结果见提交 `d6d95fe`）。
-
-### 稳定性
-
-50 题各跑 3 遍，共 150 次，全部成功：
-
-| | P50 | P95 |
-|---|---|---|
-| 总耗时 | 4.47 秒 | 7.18 秒 |
-| 向量化接口 | 0.47 秒 | 1.79 秒 |
-| 重排接口 | 3.85 秒 | 6.01 秒 |
-| 本地检索 | 0.02 秒 | 0.04 秒 |
-
-- 同一题 3 遍的前 5 条完全一致（50/50）。
-- 3 个进程同时检索，全部成功，没有降级，结果一致。
-- 接口故障时仍返回 5 条结果，并附带降级提示：向量化失败时只用关键词，重排失败时用 RRF 的顺序。各种故障下的用时：
-
-| 故障 | 用时 |
-|---|---|
-| 向量化接口不响应 | 12.4 秒 |
-| 重排接口不响应 | 11.5 秒 |
-| 向量化接口拒绝连接 | 8.0 秒 |
-| 重排接口拒绝连接 | 5.3 秒 |
-| 两个接口都拒绝连接 | 8.6 秒 |
-
-## 开发
-
-```bash
-uv run pytest
-```
-
-重构前的完整代码在标签 `v1-legacy`。
