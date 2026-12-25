@@ -5,10 +5,12 @@ import json
 import csv
 import unicodedata
 from pathlib import Path
+
+from kaistudy.config import load_settings
 from typing import Dict, Any, List
 
 
-TARGET_DIRECTORY = os.getenv("PROCESSED_DIR", "./data/processed")
+TARGET_DIRECTORY = os.getenv("PROCESSED_DIR", str(load_settings().data_dir / "processed"))
 # 是否只检查 _cleaned 文件
 ONLY_CHECK_CLEANED_FILES = True
 CHECK_EXTENSIONS = {".md", ".mdx"}

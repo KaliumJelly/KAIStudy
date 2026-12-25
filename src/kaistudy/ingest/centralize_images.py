@@ -5,6 +5,8 @@ import hashlib
 import urllib.parse
 from pathlib import Path
 
+from kaistudy.config import load_settings
+
 def get_unique_filename(file_path: Path) -> str:
     """生成带有路径哈希前缀的唯一文件名，防止不同文件夹下的同名图片覆盖"""
     # 获取文件的绝对路径字符串，并计算短哈希
@@ -87,7 +89,7 @@ def centralize_images_and_update_md(source_dir: str, target_img_dir: str):
 
 if __name__ == "__main__":
     # 数据总目录
-    SOURCE_DIRECTORY = os.getenv("PROCESSED_DIR", "./data/processed")
+    SOURCE_DIRECTORY = os.getenv("PROCESSED_DIR", str(load_settings().data_dir / "processed"))
     # 存放图片目录
-    TARGET_IMAGE_DIRECTORY = os.getenv("IMAGE_ASSET_DIR", "./data/processed/images")
+    TARGET_IMAGE_DIRECTORY = os.getenv("IMAGE_ASSET_DIR", str(load_settings().data_dir / "processed" / "images"))
     centralize_images_and_update_md(SOURCE_DIRECTORY, TARGET_IMAGE_DIRECTORY)
