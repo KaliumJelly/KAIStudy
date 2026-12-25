@@ -70,7 +70,7 @@ flowchart LR
 
 ```bash
 uv run python -m evals.run_retrieval --bm25-only   # 不调用 API
-uv run python -m evals.run_retrieval               # 比较 BM25、向量和混合召回
+uv run python -m evals.run_retrieval               # 关键词、向量、混合（RRF）三种召回，都经过重排
 ```
 
 ## 开发

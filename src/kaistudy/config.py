@@ -18,6 +18,8 @@ class Settings:
     embedding_model: str = "text-embedding-v4"
     embedding_dimensions: int = 1024
     embedding_batch_size: int = 10
+    rerank_model: str = "qwen3-rerank"
+    rerank_url: str = "https://dashscope.aliyuncs.com/compatible-api/v1/reranks"
     qdrant_url: str = ""
 
     @property
@@ -47,5 +49,7 @@ def load_settings() -> Settings:
         embedding_model=env("EMBEDDING_MODEL", Settings.embedding_model),
         embedding_dimensions=int(env("EMBEDDING_DIMENSIONS", str(Settings.embedding_dimensions))),
         embedding_batch_size=int(env("EMBEDDING_BATCH_SIZE", str(Settings.embedding_batch_size))),
+        rerank_model=env("RERANK_MODEL", Settings.rerank_model),
+        rerank_url=env("RERANK_URL", Settings.rerank_url),
         qdrant_url=env("QDRANT_URL", ""),
     )
