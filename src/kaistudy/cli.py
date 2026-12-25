@@ -34,8 +34,8 @@ def build_index(settings: Settings) -> None:
 
 def print_search(settings: Settings, query: str, top_k: int) -> None:
     result = open_retriever(settings).search(query, top_k)
-    if result.degraded:
-        print(f"[仅关键词匹配] {result.degraded}\n")
+    if result.warning:
+        print(f"[注意] {result.warning}\n")
     for chunk in result.chunks:
         print(f"{chunk.id}\n  {chunk.heading}\n  {chunk.text[:200]!r}\n")
 
