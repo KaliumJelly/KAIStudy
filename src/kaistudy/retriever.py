@@ -6,7 +6,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from kaistudy.bm25 import BM25, searchable_text
+from kaistudy.bm25 import BM25
 from kaistudy.config import Settings
 from kaistudy.corpus import Chunk, load_chunks
 from kaistudy.vectors import Embedder, VectorStore
@@ -41,7 +41,7 @@ class Retriever:
     ):
         self._chunks = {chunk.id: chunk for chunk in chunks}
         self._ids = list(self._chunks)
-        self._bm25 = BM25([searchable_text(chunk) for chunk in chunks])
+        self._bm25 = BM25([chunk.search_text for chunk in chunks])
         self._vector_search = vector_search
 
     def search(self, query: str, top_k: int) -> SearchResult:
@@ -80,7 +80,7 @@ class Retriever:
 
 def open_retriever(settings: Settings) -> Retriever:
     """向量库或 API Key 不可用时仍能打开，检索会退回 BM25 并说明原因。"""
-    chunks = load_chunks(settings.chunks_dir)
+    chunks = load_chunks(settings.chunks_file)
     try:
         embedder = Embedder(settings)
         store = VectorStore(settings)
@@ -98,16 +98,3 @@ def open_retriever(settings: Settings) -> Retriever:
     return Retriever(
         chunks, lambda query, limit: store.search(embedder.embed([query])[0], limit)
     )
-
-
-def join_overlapping(texts: list[str], max_overlap: int = 200) -> str:
-    """拼接相邻片段，去掉分块时留下的重叠部分。"""
-    joined = texts[0]
-    for text in texts[1:]:
-        for size in range(min(max_overlap, len(joined), len(text)), 19, -1):
-            if joined.endswith(text[:size]):
-                joined += text[size:]
-                break
-        else:
-            joined += "\n\n" + text
-    return joined

@@ -7,18 +7,9 @@ requires-python = ">=3.11"
 dependencies = [
     "mcp>=2.4,<3",
     "openai>=3.0,<4",
+    "pymupdf4llm>=2.3,<3",
     "python-dotenv>=1.0",
     "qdrant-client>=1.15,<2",
-]
-
-[project.optional-dependencies]
-# 只有从原始 PDF / Notebook 重新生成资料时才需要
-ingest = [
-    "ftfy",
-    "langchain-text-splitters",
-    "nbconvert",
-    "pdfplumber",
-    "pymupdf4llm",
 ]
 
 [project.scripts]

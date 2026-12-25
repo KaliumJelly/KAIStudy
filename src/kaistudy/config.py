@@ -21,8 +21,8 @@ class Settings:
     qdrant_url: str = ""
 
     @property
-    def chunks_dir(self) -> Path:
-        return self.data_dir / "chunks"
+    def chunks_file(self) -> Path:
+        return self.data_dir / "chunks.jsonl"
 
     @property
     def index_dir(self) -> Path:

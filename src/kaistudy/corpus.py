@@ -1,15 +1,12 @@
-"""读取分块后的资料。每个片段有一个稳定的 id：`相对路径#序号`。"""
+"""片段的定义和读写。片段 id 是 `文件相对路径#序号`。"""
 from __future__ import annotations
 
 import hashlib
 import json
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
-
-# 正常片段不超过 1 万字符，超过的都是 Notebook 的运行日志，只保留开头。
-MAX_CHUNK_CHARS = 10_000
 
 
 def normalize(text: str) -> str:
@@ -19,7 +16,7 @@ def normalize(text: str) -> str:
 
 @dataclass(frozen=True)
 class Chunk:
-    doc: str  # 相对 chunks 目录的路径，例如 "LLM/Happy-LLM-v1.0"
+    doc: str  # 相对 data/raw 的路径，例如 "LLM/Happy-LLM-v1.0.pdf"
     index: int  # 在文档中的序号，从 0 开始
     text: str
     heading: str  # 例如 "第4章 > 4.1 注意力机制"
@@ -29,27 +26,24 @@ class Chunk:
         return f"{self.doc}#{self.index}"
 
     @property
+    def search_text(self) -> str:
+        """用于检索的文本：带上文件名和标题，片段离开上下文后仍知道在讲什么。"""
+        return f"{self.doc}\n{self.heading}\n{self.text}"
+
+    @property
     def text_hash(self) -> str:
         return hashlib.sha1(normalize(self.text).encode()).hexdigest()
 
 
-def load_chunks(chunks_dir: Path) -> list[Chunk]:
-    chunks: list[Chunk] = []
-    for path in sorted(chunks_dir.rglob("*_chunks.jsonl")):
-        doc = path.relative_to(chunks_dir).as_posix().removesuffix("_chunks.jsonl")
-        with path.open(encoding="utf-8") as f:
-            for index, line in enumerate(f):
-                row = json.loads(line)
-                metadata = row.get("metadata", {})
-                headings = [metadata[k] for k in sorted(metadata) if k.startswith("Header_")]
-                chunks.append(
-                    Chunk(
-                        doc=doc,
-                        index=index,
-                        text=row["text"].strip()[:MAX_CHUNK_CHARS],
-                        heading=" > ".join(headings),
-                    )
-                )
-    if not chunks:
-        raise FileNotFoundError(f"{chunks_dir} 下没有找到 *_chunks.jsonl")
-    return chunks
+def save_chunks(chunks: list[Chunk], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for chunk in chunks:
+            f.write(json.dumps(asdict(chunk), ensure_ascii=False) + "\n")
+
+
+def load_chunks(path: Path) -> list[Chunk]:
+    if not path.exists():
+        raise FileNotFoundError(f"没有找到 {path}，请先运行 kaistudy ingest")
+    with path.open(encoding="utf-8") as f:
+        return [Chunk(**json.loads(line)) for line in f]

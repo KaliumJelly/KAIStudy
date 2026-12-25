@@ -1,8 +1,6 @@
-import json
-
 from qdrant_client import QdrantClient
 
-from kaistudy.corpus import load_chunks
+from kaistudy.corpus import Chunk
 from kaistudy.vectors import VectorStore
 
 
@@ -19,13 +17,12 @@ def test_sync_only_embeds_what_changed(settings, chunks):
     store = VectorStore(settings, QdrantClient(":memory:"))
     embed = FakeEmbedder()
     assert store.sync(chunks, embed, 2) == {"added": 5, "deleted": 0, "total": 5}
-    assert set(store.search([1.0, 1.0, 0.0, 0.0], 2)) == {"深度学习/优化#0", "深度学习/优化#1"}
+    assert set(store.search([1.0, 1.0, 0.0, 0.0], 2)) == {"深度学习/优化.md#0", "深度学习/优化.md#1"}
 
-    path = settings.chunks_dir / "深度学习/优化_chunks.jsonl"
-    path.write_text(json.dumps({"text": "学习率预热", "metadata": {}}, ensure_ascii=False) + "\n", encoding="utf-8")
+    changed = [*chunks[:3], Chunk("深度学习/优化.md", 0, "学习率预热", "第一章")]
     embed.texts.clear()
-    assert store.sync(load_chunks(settings.chunks_dir), embed, 2) == {"added": 1, "deleted": 2, "total": 4}
-    assert embed.texts == ["学习率预热"]
+    assert store.sync(changed, embed, 2) == {"added": 1, "deleted": 2, "total": 4}
+    assert embed.texts == ["深度学习/优化.md\n第一章\n学习率预热"]
     assert store.count() == 4
 
 

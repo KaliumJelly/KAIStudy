@@ -6,7 +6,7 @@ import math
 import re
 from collections import Counter, defaultdict
 
-from kaistudy.corpus import Chunk, normalize
+from kaistudy.corpus import normalize
 
 _WORD = re.compile(r"[a-z_][a-z0-9_./\-]*|\d+\.\d+\.\d+|\d+")
 _CHINESE = re.compile(r"[\u4e00-\u9fff]{2,}")
@@ -53,8 +53,3 @@ class BM25:
                 gain = freq * (self._k1 + 1) / (freq + self._norm[i])
                 scores[i] += count * self._idf[token] * gain
         return heapq.nsmallest(limit, scores, key=lambda i: (-scores[i], i))
-
-
-def searchable_text(chunk: Chunk) -> str:
-    """文档路径和标题也参与匹配，方便按书名、章节名查找。"""
-    return f"{chunk.text}\n{chunk.doc}\n{chunk.heading}"
