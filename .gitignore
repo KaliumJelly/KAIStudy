@@ -6,8 +6,6 @@
 data/
 storage2/
 
-# 评测逐题明细（含资料原文），只提交汇总
-evals/runs/
 
 # Python
 .venv/

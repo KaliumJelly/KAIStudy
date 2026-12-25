@@ -16,7 +16,7 @@ from kaistudy.corpus import Chunk
 class Embedder:
     def __init__(self, settings: Settings):
         if not settings.embedding_api_key:
-            raise RuntimeError("没有配置 EMBEDDING_API_KEY，请在 .env 中填写")
+            raise RuntimeError("没有找到环境变量 Qwen_API（阿里云百炼的 API Key）")
         self._settings = settings
         self._client = OpenAI(
             api_key=settings.embedding_api_key,
