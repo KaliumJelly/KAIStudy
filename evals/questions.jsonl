@@ -2,7 +2,7 @@
 {"id": "t002", "type": "paraphrase", "question": "GPT-4 这么强，为什么国产模型在中文上反而可能更好用？", "answer": "GPT-4 等模型的高质量语料以英文为主；国内模型针对中文做了额外训练和优化。", "evidence": [["针对中文进行额外训练和优化的国内模型"]]}
 {"id": "t003", "type": "paraphrase", "question": "Agent 从收到问题到给出回答，中间调用工具的完整流程是怎样的？", "answer": "收到输入，把工具和 Schema 告诉模型；模型决定调用工具后，Agent 解析并执行函数，把结果返回模型，模型生成最终回复。", "evidence": [["Agent 会解析请求，执行相应的 Python 函数"]]}
 {"id": "t004", "type": "paraphrase", "question": "OpenAI 当年为什么选 Transformer 来做 GPT？", "answer": "认为它可能是一种能大规模扩展训练的理想架构。", "evidence": [["认为这种模型可能是一种大规模可扩展训练的理想架构"]]}
-{"id": "t005", "type": "paraphrase", "question": "模型已经会听指令了，为什么还要再做一步对齐？", "answer": "它仍可能生成有偏见、冒犯或事实错误的内容，需要让行为符合人类价值观和真实意图。", "evidence": [["同时也可能生成有偏见的、冒犯的以及事实错误的"]]}
+{"id": "t005", "type": "paraphrase", "question": "模型已经会听指令了，为什么还要再做一步对齐？", "answer": "它仍可能生成有偏见、冒犯或事实错误的内容，需要让行为符合人类价值观和真实意图。", "evidence": [["同时也可能生成有偏见的、冒犯的以及事实错误的", "从更深层次令 LLM 和人类价值观对齐"]]}
 {"id": "t006", "type": "paraphrase", "question": "我做了个知识库问答，领导总问“这句话是哪来的”，担心是模型编的。有什么简单的办法能让回答可信一点？", "answer": "在提示词里要求模型附上回答的来源原文。", "evidence": [["我们可以要求模型在生成回答时注明知识来源"]]}
 {"id": "t007", "type": "paraphrase", "question": "用户经常在问题里顺带加一句“用列表格式回答”，结果检索也跟着跑偏。怎么把格式要求和真正的问题分开处理？", "answer": "先用一个 LLM 把格式要求和问题拆开，用问题走检索链，再用另一个 LLM 按格式要求整理输出。", "evidence": [["首先将格式要求与问题拆分"]]}
 {"id": "t008", "type": "paraphrase", "question": "公司想用网上爬来的文章训练模型，法务担心版权问题。这算不算合理使用，支持和反对的理由各是什么？", "answer": "支持方：使用是变革性的，关心想法而非表达，能造福社会；反对方：产物不是创意作品，还会和创作者竞争。", "evidence": [["公平学习主张机器学习属于公平使用"]]}
@@ -23,7 +23,7 @@
 {"id": "t023", "type": "paraphrase", "question": "有几个 TB 的日志要分析，光是从一块硬盘上读完就要好几个小时，有没有办法把读取时间压到几分钟？", "answer": "把数据分散到很多块硬盘上并行读取，也就是分布式存储。", "evidence": [["同时从多个硬盘上读写数据"]]}
 {"id": "t024", "type": "paraphrase", "question": "在做行人重识别，不同摄像头拍出来的光线和角度差别很大，标注数据又不够，有没有办法自动扩充训练集？", "answer": "每对摄像头训练一个 CycleGAN，把一个摄像头的画面转成另一个的风格，人物不变。", "evidence": [["对于每一对摄像头都训练一个cycleGAN"]]}
 {"id": "t025", "type": "paraphrase", "question": "只关注某一个位置的注意力为什么很难直接训练？", "answer": "硬性注意力靠最大采样或随机采样选信息，损失函数不可导，不能反向传播，通常要用强化学习。", "evidence": [["硬性注意力的一个缺点是基于最大采样或随机采样的方式来选择信息"]]}
-{"id": "t026", "type": "paraphrase", "question": "参数初始值设得太小或太大，分别会出什么问题？", "answer": "太小时信号逐层消失，Sigmoid 失去非线性；太大时激活值饱和，梯度消失。", "evidence": [["参数范围取的太小"]]}
+{"id": "t026", "type": "paraphrase", "question": "参数初始值设得太小或太大，分别会出什么问题？", "answer": "太小时信号逐层消失，Sigmoid 失去非线性；太大时激活值饱和，梯度消失。", "evidence": [["参数范围取的太小", "若权重初始化较小，各层上的相乘得到的数值都会0-1之间的小数"]]}
 {"id": "t027", "type": "term", "question": "Tiny-RAG 的 VectorStore 里 persist 和 load_vector 分别做什么？", "answer": "persist 把数据库保存到本地，load_vector 从本地加载。", "evidence": [["persist ：数据库持久化保存"]]}
 {"id": "t028", "type": "term", "question": "The Pile 数据集有多大，包含哪些内容？", "answer": "约 825GB，由 22 个子集组成，包括书籍、网站、代码、科学论文和社交媒体等。", "evidence": [["最终总数据量约为 825GB"]]}
 {"id": "t029", "type": "term", "question": "WikiFact 评测用什么指标？", "answer": "Accuracy@k（k=15），即前 k 个预测里是否至少有一个和真实答案匹配。", "evidence": [["WikiFact [321] 是一个基于维基百科的事实补全数据集"]]}
@@ -54,7 +54,7 @@
 {"id": "t054", "type": "crosslingual", "question": "自定义 LlamaIndex 的属性图检索器，custom_retrieve 可以返回什么类型？", "answer": "字符串、TextNode、NodeWithScore，或者它们的列表。", "evidence": [["The return type of the retrieval is extremely flexible"]]}
 {"id": "t055", "type": "crosslingual", "question": "LlamaIndex 的 output parser 为什么不和函数调用接口一起用？", "answer": "函数调用接口本身就返回结构化输出。", "evidence": [["They are not used with LLM function calling endpoints", "With function calling APIs, the output is inherently in a structured format"]]}
 {"id": "t056", "type": "crosslingual", "question": "LlamaIndex 里哪些组件算 Transformation？", "answer": "输入输出都是节点列表的组件：TextSplitter、NodeParser、MetadataExtractor 和 Embeddings 模型。", "evidence": [["A transformation is something that takes a list of nodes as an input", "These transformations include chunking, extracting metadata, and embedding each chunk"]]}
-{"id": "t057", "type": "crosslingual", "question": "只有 CPU，想让嵌入模型跑得快一点，选哪个后端？", "answer": "OpenVINO 量化到 int8。", "evidence": [["OpenVINO quantized to int8"]]}
+{"id": "t057", "type": "crosslingual", "question": "只有 CPU，想让嵌入模型跑得快一点，选哪个后端？", "answer": "OpenVINO 量化到 int8。", "evidence": [["OpenVINO quantized to int8", "the following results were obtained with int8 quantized OpenVINO"]]}
 {"id": "t058", "type": "crosslingual", "question": "数据在 SQL 数据库或 CSV 里，LlamaIndex 能直接用自然语言查吗？", "answer": "可以，支持 text-to-SQL 和 text-to-Pandas。", "evidence": [["LlamaIndex can query the data in these sources", "LlamaIndex supports queries over structured data", "analyze this structured data through augmented text-to-SQL capabilities", "to construct natural language queries that are synthesized into SQL queries", "Using natural language SQL queries"]]}
 {"id": "t059", "type": "crosslingual", "question": "想把 LlamaIndex 应用里每一次模型调用都记下来，方便排查问题，用它的 instrumentation 模块要做哪几步？", "answer": "三步：定义 dispatcher；定义并挂上 EventHandler；定义并挂上 SpanHandler。", "evidence": [["involves 3 high-level steps"]]}
 {"id": "t060", "type": "crosslingual", "question": "我用的是现成的嵌入模型，在公司文档上检索效果一般，它在公开榜单上明明分很高，问题可能出在哪？", "answer": "预训练模型不一定能抓住你的数据里和用途相关的关键特征。", "evidence": [["may not capture the salient properties of the data relevant to your use case", "The embedding model doesn't understand your domain's terminology"]]}
@@ -66,7 +66,7 @@
 {"id": "t066", "type": "vague", "question": "之前看到过一个东西，只写 Python 就能做出网页，好像是 st 开头的，叫什么来着？", "answer": "Streamlit。", "evidence": [["它不需要你去编写任何客户端代码", "Streamlit 是一种快速便捷的方法"]]}
 {"id": "t067", "type": "vague", "question": "有种办法是在图上加一点点东西，人完全看不出来，但机器就认错了，那个叫什么？", "answer": "对抗攻击，常见的一种是快速梯度符号攻击 FGSM。", "evidence": [["第一种也是最流行的攻击方法之一"]]}
 {"id": "t068", "type": "vague", "question": "想在一台电脑上多插几张卡，听说不是插上就能跑满，好像跟什么通道有关？", "answer": "PCIe 通道。每张 GPU 通常要 16 个通道，而 CPU 的通道数有限。", "evidence": [["这就限制了以全带宽与CPU连接的GPU数量", "这部分是由于CPU提供的PCIe通道数量限制", "可能需要具有更多PCIe通"]]}
-{"id": "t069", "type": "vague", "question": "有种模型好像是里面有一堆专家，每次只叫其中几个出来干活，那是什么思路？", "answer": "混合专家模型（MoE），每个输入只激活一小部分专家。", "evidence": [["每个输入只激活一小部分专家", "但专家的混合方法是", "混合专家：起源于将不同专家应用于不同输入的经典理念"]]}
+{"id": "t069", "type": "vague", "question": "有种模型好像是里面有一堆专家，每次只叫其中几个出来干活，那是什么思路？", "answer": "混合专家模型（MoE），每个输入只激活一小部分专家。", "evidence": [["每个输入只激活一小部分专家", "但专家的混合方法是", "混合专家：起源于将不同专家应用于不同输入的经典理念", "引入了基于稀疏激活的混合专家架构"]]}
 {"id": "t070", "type": "vague", "question": "那个拿鸡蛋和篮子打比方的原理叫什么来着？好像跟不确定性有关。", "answer": "最大熵原理：在满足约束的模型里选熵最大的。", "evidence": [["在满足约束条件的模型集合中选取熵最大的模型"]]}
 {"id": "t071", "type": "vague", "question": "不想让模型自己心算，想让它写段程序去算，有两个方法都是 P 开头的，叫什么？", "answer": "PAL 和 PoT，把求解步骤交给 Python 解释器执行。", "evidence": [["offloading the solution step to a runtime"]]}
 {"id": "t072", "type": "vague", "question": "那个能自己给自己派活的 GPT，记性不好的问题是怎么处理的？", "answer": "AutoGPT 的提示词说明短期记忆约 4000 词，要求立即把重要信息存到文件。", "evidence": [["word limit for short term memory"]]}

@@ -15,7 +15,7 @@ from kaistudy.vectors import Embedder, VectorStore
 
 def build_index(settings: Settings) -> None:
     chunks = load_chunks(settings.chunks_file)
-    embedder = Embedder(settings)
+    embedder = Embedder(settings, timeout=30, max_retries=5)
     store = VectorStore(settings)
     try:
         summary = store.sync(
