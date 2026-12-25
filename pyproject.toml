@@ -10,6 +10,7 @@ dependencies = [
     "pymupdf4llm>=2.3,<3",
     "python-dotenv>=1.0",
     "qdrant-client>=1.15,<2",
+    "typing-extensions>=4.12",
 ]
 
 [project.scripts]
