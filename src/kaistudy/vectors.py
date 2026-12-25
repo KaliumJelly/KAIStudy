@@ -98,7 +98,7 @@ class VectorStore:
 
         batches = [missing[i : i + batch_size] for i in range(0, len(missing), batch_size)]
         done = 0
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=10) as pool:
             vectors = pool.map(lambda batch: embed([chunk.search_text for _, chunk in batch]), batches)
             for batch, batch_vectors in zip(batches, vectors, strict=True):
                 self._client.upsert(
