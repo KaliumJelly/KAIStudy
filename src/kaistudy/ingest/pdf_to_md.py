@@ -6,8 +6,10 @@ from typing import Dict, Any, Tuple, List
 import pymupdf4llm
 import pdfplumber
 
+from kaistudy.config import load_settings
 
-TARGET_DIRECTORY = os.getenv("RAW_PDF_DIR", "./data/raw")
+
+TARGET_DIRECTORY = os.getenv("RAW_PDF_DIR", str(load_settings().data_dir / "raw"))
 # 是否覆盖已存在的 .md
 OVERWRITE_EXISTING_MD = True
 # 是否为所有 PDF 都写出 .md

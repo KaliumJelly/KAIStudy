@@ -1,8 +1,9 @@
-import os
 import json
 from pathlib import Path
 from typing import List, Dict, Any
 from langchain_text_splitters import MarkdownHeaderTextSplitter
+
+from kaistudy.config import load_settings
 
 
 # 分块配置
@@ -110,51 +111,31 @@ class PrecisionMarkdownChunker:
         return final_chunks
 
 
+# 超过这个大小的都是夹带大量运行输出的 Notebook，分块极慢，也没有检索价值
+MAX_DOCUMENT_BYTES = 2_000_000
+
+
 # 执行管线
-def run_chunking_and_cleanup_pipeline(input_dir: str):
-    config = ChunkingConfig()
-    chunker = PrecisionMarkdownChunker(config)
-
-    input_path = Path(input_dir)
-    # 递归遍历所有 .md 和 .mdx 文件
-    files = list(input_path.glob('**/*.md')) + list(input_path.glob('**/*.mdx'))
-
-    if not files:
-        print("No .md or .mdx files found in the specified directory.")
-        return
-
-    print(f"Found {len(files)} files. Starting chunking and cleanup...")
-
-    success_count = 0
-    for file_path in files:
-        # 避免处理已经生成的 jsonl 碎片文件
-        if file_path.suffix not in ['.md', '.mdx']:
-            continue
-        try:
-            # 执行分块处理
-            chunks = chunker.process_file(file_path)
-            # 定义输出路径
-            base_name = file_path.stem.replace('_cleaned', '')
-            output_filename = f"{base_name}_chunks.jsonl"
-            target_file = file_path.parent / output_filename
-
-            # 将结果写入 JSONL 文件
-            with open(target_file, 'w', encoding='utf-8') as f:
-                for chunk in chunks:
-                    f.write(json.dumps(chunk, ensure_ascii=False) + '\n')
-
-            # 确认文件写入成功后，删除原源文件
-            if target_file.exists():
-                file_path.unlink()  # 删除原 .md 或 .mdx 文件
-                success_count += 1
-                print(f"Processed & Deleted: {file_path.name} -> {output_filename}")
-
-        except Exception as e:
-            print(f"Error processing {file_path.name}: {e}")
-
-    print(f"\nPipeline finished. Successfully processed and deleted {success_count} files.")
+def run_chunking(processed_dir: Path, chunks_dir: Path) -> int:
+    """把清洗后的文档分块写入 chunks_dir，保持相对路径，不改动源文件。"""
+    chunker = PrecisionMarkdownChunker(ChunkingConfig())
+    files = sorted(p for p in processed_dir.rglob("*_cleaned.*") if p.suffix in (".md", ".mdx"))
+    skipped = [path for path in files if path.stat().st_size > MAX_DOCUMENT_BYTES]
+    for path in skipped:
+        print(f"跳过过大的文档：{path.relative_to(processed_dir)}")
+    files = [path for path in files if path not in skipped]
+    for path in files:
+        name = path.stem.removesuffix("_cleaned") + "_chunks.jsonl"
+        target = chunks_dir / path.parent.relative_to(processed_dir) / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("w", encoding="utf-8") as f:
+            for chunk in chunker.process_file(path):
+                chunk["metadata"]["file_path"] = path.relative_to(processed_dir).as_posix()
+                f.write(json.dumps(chunk, ensure_ascii=False) + "\n")
+    return len(files)
 
 
 if __name__ == "__main__":
-    DATA_DIR = os.getenv("CHUNK_INPUT_DIR", "./Data2/chunk2")
-    run_chunking_and_cleanup_pipeline(DATA_DIR)
+    settings = load_settings()
+    count = run_chunking(settings.data_dir / "processed", settings.chunks_dir)
+    print(f"已分块 {count} 个文档，写入 {settings.chunks_dir}")

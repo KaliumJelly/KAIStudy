@@ -1,0 +1,73 @@
+"""命令行入口：kaistudy index / search / serve。"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+
+from kaistudy.config import Settings, load_settings
+from kaistudy.corpus import load_chunks
+from kaistudy.retriever import open_retriever
+from kaistudy.server import create_server
+from kaistudy.vectors import Embedder, VectorStore
+
+
+def build_index(settings: Settings) -> None:
+    chunks = load_chunks(settings.chunks_dir)
+    embedder = Embedder(settings)
+    store = VectorStore(settings)
+    try:
+        summary = store.sync(
+            chunks,
+            embedder.embed,
+            settings.embedding_batch_size,
+            lambda done, total: print(f"\r已写入 {done}/{total}", end="", file=sys.stderr),
+        )
+    finally:
+        store.close()
+    print(
+        f"\n索引 {settings.collection}：新增 {summary['added']}，"
+        f"删除 {summary['deleted']}，共 {summary['total']} 个片段"
+    )
+
+
+def print_search(settings: Settings, query: str, top_k: int) -> None:
+    result = open_retriever(settings).search(query, top_k)
+    if result.degraded:
+        print(f"[仅关键词匹配] {result.degraded}\n")
+    for chunk in result.chunks:
+        print(f"{chunk.id}\n  {chunk.heading}\n  {chunk.text[:200]!r}\n")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="kaistudy", description="本地学习资料检索")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("index", help="建立或增量更新向量索引")
+    search = commands.add_parser("search", help="在终端试一次检索")
+    search.add_argument("query")
+    search.add_argument("--top-k", type=int, default=5)
+    serve = commands.add_parser("serve", help="启动 MCP 服务")
+    serve.add_argument("--http", action="store_true", help="用 HTTP 提供服务，默认是 stdio")
+    serve.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+
+    # stdio 模式下标准输出是协议通道，日志必须写到标准错误。
+    logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    settings = load_settings()
+    if args.command == "index":
+        build_index(settings)
+    elif args.command == "search":
+        print_search(settings, args.query, args.top_k)
+    else:
+        server = create_server(open_retriever(settings))
+        if args.http:
+            server.run(transport="streamable-http", port=args.port)
+        else:
+            server.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

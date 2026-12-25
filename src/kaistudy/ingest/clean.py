@@ -3,6 +3,8 @@ import re
 import ftfy
 from pathlib import Path
 
+from kaistudy.config import load_settings
+
 
 # 清洗配置
 class CleaningConfig:
@@ -341,4 +343,4 @@ def run_cleaning_pipeline(input_dir: str):
 
 
 if __name__ == "__main__":
-    run_cleaning_pipeline(os.getenv("PROCESSED_PDF_SELECTED_DIR", "./data/processed_pdf_selected"))
+    run_cleaning_pipeline(os.getenv("PROCESSED_PDF_SELECTED_DIR", str(load_settings().data_dir / "processed_pdf_selected")))
