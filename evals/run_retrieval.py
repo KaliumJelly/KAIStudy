@@ -16,12 +16,13 @@ from pathlib import Path
 from kaistudy.config import load_settings
 from kaistudy.corpus import Chunk, load_chunks
 from kaistudy.rerank import Reranker
-from kaistudy.retriever import CANDIDATES, Retriever, rrf
+from kaistudy.retriever import KEYWORD_CANDIDATES, VECTOR_CANDIDATES, Retriever, rrf
 from kaistudy.vectors import Embedder, VectorStore
 
 HERE = Path(__file__).parent
 RESULTS = HERE / "results.jsonl"
 TOP_K = 5
+AGENT_TYPES = {"multi_source", "unanswerable"}
 FINAL = "hybrid+rerank"  # search 工具实际使用的方案
 
 
@@ -76,22 +77,25 @@ def run(questions: list[dict]) -> list[dict]:
     settings = load_settings()
     texts = [q["question"] for q in questions]
     retriever = Retriever(load_chunks(settings.chunks_file), lambda query, limit: [])
-    embedder, store, reranker = Embedder(settings), VectorStore(settings), Reranker(settings)
+    embedder, index, reranker = Embedder(settings), VectorStore(settings).load(), Reranker(settings)
 
     with ThreadPoolExecutor(8) as pool:
         vectors = list(pool.map(lambda text: embedder.embed([text])[0], texts))
-        # 混合是两路各取 20 条，所以单路取 40 条，让重排拿到同样多的候选。
-        wide = 2 * CANDIDATES
+        # 单路的候选数等于混合两路之和，让重排拿到同样多的候选。
+        wide = KEYWORD_CANDIDATES + VECTOR_CANDIDATES
         keyword = [retriever.keyword_search(text, wide) for text in texts]
-        vector = [store.search(v, wide) for v in vectors]
+        vector = [index.search(v, wide) for v in vectors]
         recalled = {
             "bm25": keyword,
             "vector": vector,
-            "hybrid": [rrf([k[:CANDIDATES], v[:CANDIDATES]]) for k, v in zip(keyword, vector, strict=True)],
+            "hybrid": [
+                rrf([k[:KEYWORD_CANDIDATES], v[:VECTOR_CANDIDATES]])
+                for k, v in zip(keyword, vector, strict=True)
+            ],
         }
         arms = {}
         for name, ids in recalled.items():
-            arms[name] = [retriever.to_chunks(i, wide) for i in ids]
+            arms[name] = [retriever.to_chunks(i) for i in ids]
             arms[f"{name}+rerank"] = list(pool.map(reranker.rerank, texts, arms[name]))
     return [
         {"id": q["id"], **{arm: [c.id for c in found[i]] for arm, found in arms.items()}}
@@ -133,8 +137,8 @@ def main() -> None:
     parser.add_argument("--rescore", action="store_true", help="用上次的检索结果重新算分，不调用 API")
     args = parser.parse_args()
 
-    # 没有答案的题没有可命中的原文，留给 Agent 的端到端评测使用。
-    questions = [q for q in load_questions() if q["evidence"]]
+    # 没有答案的题没有可命中的原文；综合多处的题需要拆开多次搜索。两类都留给 Agent 的端到端评测。
+    questions = [q for q in load_questions() if q["type"] not in AGENT_TYPES]
     if args.rescore:
         rows = {row["id"]: row for row in map(json.loads, RESULTS.read_text(encoding="utf-8").splitlines())}
         results = [rows[q["id"]] for q in questions]

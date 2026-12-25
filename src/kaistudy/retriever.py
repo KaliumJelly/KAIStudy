@@ -14,7 +14,8 @@ from kaistudy.vectors import Embedder, VectorStore
 
 logger = logging.getLogger(__name__)
 
-CANDIDATES = 20
+KEYWORD_CANDIDATES = 20
+VECTOR_CANDIDATES = 40
 RRF_K = 60
 
 
@@ -49,14 +50,14 @@ class Retriever:
 
     def search(self, query: str, top_k: int) -> SearchResult:
         warnings = []
-        routes = [self.keyword_search(query, CANDIDATES)]
+        routes = [self.keyword_search(query, KEYWORD_CANDIDATES)]
         try:
-            routes.append(self.vector_search(query, CANDIDATES))
+            routes.append(self.vector_search(query, VECTOR_CANDIDATES))
         except Exception as exc:
             warnings.append(f"向量召回不可用，只用了关键词召回：{exc}")
 
         # 两路的候选全部交给重排，由它决定取舍。
-        chunks = self.to_chunks(rrf(routes), 2 * CANDIDATES)
+        chunks = self.to_chunks(rrf(routes))
         try:
             chunks = self._rerank(query, chunks)
         except Exception as exc:
@@ -72,14 +73,14 @@ class Retriever:
     def vector_search(self, query: str, limit: int) -> list[str]:
         return self._vector_search(query, limit)
 
-    def to_chunks(self, ids: list[str], limit: int) -> list[Chunk]:
+    def to_chunks(self, ids: list[str]) -> list[Chunk]:
         """按 id 取片段，并去掉正文相同的重复项。"""
         unique: dict[str, Chunk] = {}
         for chunk_id in ids:
             chunk = self._chunks.get(chunk_id)
             if chunk is not None:
                 unique.setdefault(chunk.text_hash, chunk)
-        return list(unique.values())[:limit]
+        return list(unique.values())
 
     def read(self, chunk_id: str, before: int, after: int) -> list[Chunk]:
         """返回指定片段及其前后片段，按原文顺序。"""
@@ -97,8 +98,10 @@ def open_retriever(settings: Settings) -> Retriever:
     try:
         embedder = Embedder(settings)
         store = VectorStore(settings)
-        if store.count() == 0:
-            raise RuntimeError("还没有向量索引，请先运行 kaistudy index")
+        try:
+            index = store.load()
+        finally:
+            store.close()  # 向量已在内存里，放开文件给其他进程用
     except Exception as exc:
         reason = str(exc)
         logger.warning("向量召回不可用：%s", reason)
@@ -110,6 +113,6 @@ def open_retriever(settings: Settings) -> Retriever:
 
     return Retriever(
         chunks,
-        lambda query, limit: store.search(embedder.embed([query])[0], limit),
+        lambda query, limit: index.search(embedder.embed([query])[0], limit),
         Reranker(settings).rerank,
     )

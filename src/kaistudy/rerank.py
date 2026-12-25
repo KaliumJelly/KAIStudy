@@ -17,8 +17,8 @@ class Reranker:
         self._url = settings.rerank_url
         self._client = httpx.Client(
             headers={"Authorization": f"Bearer {settings.embedding_api_key}"},
-            timeout=30,
-            transport=httpx.HTTPTransport(retries=3),
+            timeout=10,
+            transport=httpx.HTTPTransport(retries=1),
         )
 
     def rerank(self, query: str, chunks: list[Chunk]) -> list[Chunk]:
