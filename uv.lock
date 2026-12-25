@@ -596,6 +596,7 @@ dependencies = [
     { name = "pymupdf4llm" },
     { name = "python-dotenv" },
     { name = "qdrant-client" },
+    { name = "typing-extensions" },
 ]
 
 [package.dev-dependencies]
@@ -610,6 +611,7 @@ requires-dist = [
     { name = "pymupdf4llm", specifier = ">=2.3,<3" },
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "qdrant-client", specifier = ">=1.15,<2" },
+    { name = "typing-extensions", specifier = ">=4.12" },
 ]
 
 [package.metadata.requires-dev]
