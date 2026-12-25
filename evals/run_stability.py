@@ -50,8 +50,8 @@ def main() -> None:
     times: dict[str, list[float]] = {"总耗时": [], "向量化": [], "重排": [], "本地检索": []}
     tops: dict[str, list[tuple[str, ...]]] = {question: [] for question in questions}
     warnings = 0
-    for _ in range(ROUNDS):
-        for question in questions:
+    for done in range(ROUNDS):
+        for i, question in enumerate(questions, 1):
             start = time.perf_counter()
             result = normal.search(question, TOP_K)
             total = time.perf_counter() - start
@@ -61,6 +61,9 @@ def main() -> None:
             times["向量化"].append(spent["向量化"])
             times["重排"].append(spent["重排"])
             times["本地检索"].append(total - spent["向量化"] - spent["重排"])
+            n, total_n = done * SAMPLE + i, ROUNDS * SAMPLE
+            print(f"\r[{'█' * (30 * n // total_n):<30}] {n}/{total_n}", end="", file=sys.stderr, flush=True)
+    print(file=sys.stderr)
     print(f"{SAMPLE} 题 × {ROUNDS} 遍，出现警告 {warnings} 次")
     for name, values in times.items():
         print(f"  {name}：P50 {percentile(values, 0.5):.2f} 秒，P95 {percentile(values, 0.95):.2f} 秒")
