@@ -1,7 +1,7 @@
-"""检索评测：比较 BM25、向量和混合（RRF）召回，默认都经过重排。
+"""检索评测：比较关键词、向量、混合三种召回，各自加和不加重排。
 
-题目标注的是原文短语（evidence），片段里包含任意一条就算命中，
-所以更换切分方式后不用重新标注。
+evidence 是标准原文，分成一到三处（跨来源题有多处）。每处有一条或多条短语，
+片段里包含任意一条就算找到这一处。标的是原文而不是片段 id，更换切分方式后不用重新标注。
 """
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ import math
 import re
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
-from itertools import combinations
 from pathlib import Path
 
 from kaistudy.config import load_settings
@@ -21,7 +20,9 @@ from kaistudy.retriever import CANDIDATES, Retriever, rrf
 from kaistudy.vectors import Embedder, VectorStore
 
 HERE = Path(__file__).parent
+RESULTS = HERE / "results.jsonl"
 TOP_K = 5
+FINAL = "hybrid+rerank"  # search 工具实际使用的方案
 
 
 def squash(text: str) -> str:
@@ -29,107 +30,120 @@ def squash(text: str) -> str:
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text)).lower()
 
 
-def load_questions() -> list[dict]:
-    lines = (HERE / "questions.jsonl").read_text(encoding="utf-8").splitlines()
+def load_questions(name: str = "questions.jsonl") -> list[dict]:
+    lines = (HERE / name).read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines]
 
 
-def first_hit(results: list[Chunk], evidence: list[str]) -> int | None:
-    phrases = [squash(phrase) for phrase in evidence]
-    for rank, chunk in enumerate(results, 1):
-        text = squash(chunk.text)
-        if any(phrase in text for phrase in phrases):
-            return rank
-    return None
+def found_ranks(results: list[Chunk], evidence: list[list[str]]) -> list[int | None]:
+    """每一处标准原文最早出现在第几条结果里，没有就是 None。"""
+    texts = [squash(chunk.text) for chunk in results]
+
+    def first(phrases: list[str]) -> int | None:
+        wanted = [squash(phrase) for phrase in phrases]
+        return next((i for i, text in enumerate(texts, 1) if any(p in text for p in wanted)), None)
+
+    return [first(phrases) for phrases in evidence]
 
 
-def summarize(ranks: list[int | None]) -> dict[str, float]:
-    """recall 是全部候选里有没有答案，反映召回；hit@5 反映排序。"""
-
-    def hit(k: int) -> float:
-        return sum(rank is not None and rank <= k for rank in ranks) / len(ranks)
-
-    mrr = sum(1 / rank for rank in ranks if rank is not None and rank <= TOP_K) / len(ranks)
-    recall = sum(rank is not None for rank in ranks) / len(ranks)
-    return {"hit@1": hit(1), f"hit@{TOP_K}": hit(TOP_K), "recall": recall, f"mrr@{TOP_K}": mrr}
+def is_hit(ranks: list[int | None]) -> bool:
+    return all(rank is not None and rank <= TOP_K for rank in ranks)
 
 
-def mcnemar(a: list[int | None], b: list[int | None]) -> tuple[int, int, float]:
-    """对 hit@5 做配对检验：返回只有 a 命中、只有 b 命中的题数和精确 p 值。"""
-    hits = [(x is not None and x <= TOP_K, y is not None and y <= TOP_K) for x, y in zip(a, b, strict=True)]
-    wins = sum(x and not y for x, y in hits)
-    losses = sum(y and not x for x, y in hits)
+def summarize(per_question: list[list[int | None]]) -> dict[str, float]:
+    """hit@5：前 5 条找全的题；recall@5：平均找到几成；candidates：全部候选里找到几成。"""
+    n = len(per_question)
+    return {
+        f"hit@{TOP_K}": sum(map(is_hit, per_question)) / n,
+        f"recall@{TOP_K}": sum(
+            sum(r is not None and r <= TOP_K for r in ranks) / len(ranks) for ranks in per_question
+        ) / n,
+        "candidates": sum(sum(r is not None for r in ranks) / len(ranks) for ranks in per_question) / n,
+    }
+
+
+def mcnemar(a: list[bool], b: list[bool]) -> tuple[int, int, float]:
+    """配对检验：返回只有 a 命中、只有 b 命中的题数和精确 p 值。"""
+    wins = sum(x and not y for x, y in zip(a, b, strict=True))
+    losses = sum(y and not x for x, y in zip(a, b, strict=True))
     n = wins + losses
     tail = sum(math.comb(n, i) for i in range(min(wins, losses) + 1)) / 2**n
     return wins, losses, min(1.0, 2 * tail)
 
 
+def run(questions: list[dict]) -> list[dict]:
+    """调用 API 检索，返回每道题在每个方案下的结果顺序。"""
+    settings = load_settings()
+    texts = [q["question"] for q in questions]
+    retriever = Retriever(load_chunks(settings.chunks_file), lambda query, limit: [])
+    embedder, store, reranker = Embedder(settings), VectorStore(settings), Reranker(settings)
+
+    with ThreadPoolExecutor(8) as pool:
+        vectors = list(pool.map(lambda text: embedder.embed([text])[0], texts))
+        # 混合是两路各取 20 条，所以单路取 40 条，让重排拿到同样多的候选。
+        wide = 2 * CANDIDATES
+        keyword = [retriever.keyword_search(text, wide) for text in texts]
+        vector = [store.search(v, wide) for v in vectors]
+        recalled = {
+            "bm25": keyword,
+            "vector": vector,
+            "hybrid": [rrf([k[:CANDIDATES], v[:CANDIDATES]]) for k, v in zip(keyword, vector, strict=True)],
+        }
+        arms = {}
+        for name, ids in recalled.items():
+            arms[name] = [retriever.to_chunks(i, wide) for i in ids]
+            arms[f"{name}+rerank"] = list(pool.map(reranker.rerank, texts, arms[name]))
+    return [
+        {"id": q["id"], **{arm: [c.id for c in found[i]] for arm, found in arms.items()}}
+        for i, q in enumerate(questions)
+    ]
+
+
+def report(questions: list[dict], results: list[dict]) -> None:
+    chunks = {chunk.id: chunk for chunk in load_chunks(load_settings().chunks_file)}
+    arms = [key for key in results[0] if key != "id"]
+    ranks = {
+        arm: [
+            found_ranks([chunks[i] for i in row[arm]], q["evidence"])
+            for q, row in zip(questions, results, strict=True)
+        ]
+        for arm in arms
+    }
+    kinds = list(dict.fromkeys(q["type"] for q in questions))
+    for arm in arms:
+        print(f"{arm:14}", _format(ranks[arm]))
+        for kind in kinds:
+            part = [r for r, q in zip(ranks[arm], questions, strict=True) if q["type"] == kind]
+            print(f"  {kind:14}", _format(part), f"n={len(part)}")
+
+    print(f"\n{FINAL} 对其他方案（只有前者命中 / 只有后者命中 / p）")
+    hits = {arm: list(map(is_hit, ranks[arm])) for arm in arms}
+    for arm in arms:
+        if arm != FINAL:
+            wins, losses, p = mcnemar(hits[FINAL], hits[arm])
+            print(f"  {arm:14} {wins} / {losses} / {p:.4f}")
+
+
+def _format(per_question: list[list[int | None]]) -> str:
+    return "  ".join(f"{name} {value:.3f}" for name, value in summarize(per_question).items())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="检索评测")
-    parser.add_argument("--bm25-only", action="store_true", help="只跑 BM25，不调用 API")
-    parser.add_argument("--no-rerank", action="store_true", help="去掉重排，用于消融")
-    parser.add_argument("--limit", type=int, help="只跑前几题，用来试通接口")
+    parser.add_argument("--rescore", action="store_true", help="用上次的检索结果重新算分，不调用 API")
     args = parser.parse_args()
 
-    settings = load_settings()
-    chunks = load_chunks(settings.chunks_file)
-    # 无答案的题没有可命中的片段，留给 Agent 的端到端评测使用。
-    questions = [q for q in load_questions() if q["evidence"]][: args.limit]
-    texts = [q["question"] for q in questions]
-
-    retriever = Retriever(chunks, lambda query, limit: [])
-    recalled = {"bm25": [retriever.keyword_search(text, CANDIDATES) for text in texts]}
-    if not args.bm25_only:
-        embedder, store = Embedder(settings), VectorStore(settings)
-        with ThreadPoolExecutor(8) as pool:
-            vectors = list(pool.map(lambda text: embedder.embed([text])[0], texts))
-        wide = [store.search(vector, 2 * CANDIDATES) for vector in vectors]
-        recalled["dense"] = [ids[:CANDIDATES] for ids in wide]
-        # 混合召回最多有 40 条候选，用同样 40 条的向量召回作对照。
-        recalled["dense40"] = wide
-        recalled["hybrid"] = [
-            rrf(list(pair)) for pair in zip(recalled["bm25"], recalled["dense"], strict=True)
-        ]
-    results = {
-        name: [retriever.to_chunks(ids, len(ids)) for ids in per_question]
-        for name, per_question in recalled.items()
-    }
-    if not (args.bm25_only or args.no_rerank):
-        reranker = Reranker(settings)
-        for name, candidates in results.items():
-            with ThreadPoolExecutor(8) as pool:
-                results[name] = list(pool.map(reranker.rerank, texts, candidates))
-
-    ranks = {
-        name: [first_hit(c, q["evidence"]) for c, q in zip(found, questions, strict=True)]
-        for name, found in results.items()
-    }
-    for name, values in ranks.items():
-        print(f"{name:12}", _format(values))
-        for kind in dict.fromkeys(q["type"] for q in questions):
-            part = [r for r, q in zip(values, questions, strict=True) if q["type"] == kind]
-            print(f"  {kind:12}", _format(part), f"n={len(part)}")
-
-    print(f"\n配对比较 hit@{TOP_K}（前者多命中 / 后者多命中 / p）")
-    for a, b in combinations(ranks, 2):
-        wins, losses, p = mcnemar(ranks[a], ranks[b])
-        print(f"{a} 对 {b}：{wins} / {losses} / {p:.3f}")
-
-    # 逐题明细，用来检查没命中的题。
-    detail = settings.data_dir / "eval_detail.jsonl"
-    with detail.open("w", encoding="utf-8") as f:
-        for i, question in enumerate(questions):
-            row = {
-                "id": question["id"],
-                "rank": {name: ranks[name][i] for name in ranks},
-                "top": {name: [c.id for c in found[i][:TOP_K]] for name, found in results.items()},
-            }
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-    print(f"\n逐题明细：{detail}")
-
-
-def _format(ranks: list[int | None]) -> str:
-    return "  ".join(f"{name} {value:.3f}" for name, value in summarize(ranks).items())
+    # 没有答案的题没有可命中的原文，留给 Agent 的端到端评测使用。
+    questions = [q for q in load_questions() if q["evidence"]]
+    if args.rescore:
+        rows = {row["id"]: row for row in map(json.loads, RESULTS.read_text(encoding="utf-8").splitlines())}
+        results = [rows[q["id"]] for q in questions]
+    else:
+        results = run(questions)
+        RESULTS.write_text(
+            "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in results), encoding="utf-8"
+        )
+    report(questions, results)
 
 
 if __name__ == "__main__":
