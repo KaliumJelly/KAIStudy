@@ -7,8 +7,8 @@ def test_evidence_matches_across_line_breaks(chunks):
 
 
 def test_summary_and_paired_test():
-    assert summarize([1, 4, None, 2]) == {"hit@1": 0.25, "hit@5": 0.75, "hit@20": 0.75, "mrr@5": 0.4375}
-    assert summarize([12]) == {"hit@1": 0, "hit@5": 0, "hit@20": 1, "mrr@5": 0}
+    assert summarize([1, 4, None, 2]) == {"hit@1": 0.25, "hit@5": 0.75, "recall": 0.75, "mrr@5": 0.4375}
+    assert summarize([12]) == {"hit@1": 0, "hit@5": 0, "recall": 1, "mrr@5": 0}
     assert mcnemar([1, 1, None, 2], [1, None, None, None]) == (2, 0, 0.5)
 
 

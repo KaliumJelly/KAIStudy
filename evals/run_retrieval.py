@@ -44,13 +44,14 @@ def first_hit(results: list[Chunk], evidence: list[str]) -> int | None:
 
 
 def summarize(ranks: list[int | None]) -> dict[str, float]:
-    """前 20 条的命中反映召回，前 5 条的命中反映排序。"""
+    """recall 是全部候选里有没有答案，反映召回；hit@5 反映排序。"""
 
     def hit(k: int) -> float:
         return sum(rank is not None and rank <= k for rank in ranks) / len(ranks)
 
     mrr = sum(1 / rank for rank in ranks if rank is not None and rank <= TOP_K) / len(ranks)
-    return {"hit@1": hit(1), f"hit@{TOP_K}": hit(TOP_K), f"hit@{CANDIDATES}": hit(CANDIDATES), f"mrr@{TOP_K}": mrr}
+    recall = sum(rank is not None for rank in ranks) / len(ranks)
+    return {"hit@1": hit(1), f"hit@{TOP_K}": hit(TOP_K), "recall": recall, f"mrr@{TOP_K}": mrr}
 
 
 def mcnemar(a: list[int | None], b: list[int | None]) -> tuple[int, int, float]:
@@ -82,13 +83,15 @@ def main() -> None:
         embedder, store = Embedder(settings), VectorStore(settings)
         with ThreadPoolExecutor(8) as pool:
             vectors = list(pool.map(lambda text: embedder.embed([text])[0], texts))
-        recalled["dense"] = [store.search(vector, CANDIDATES) for vector in vectors]
+        wide = [store.search(vector, 2 * CANDIDATES) for vector in vectors]
+        recalled["dense"] = [ids[:CANDIDATES] for ids in wide]
+        # 混合召回最多有 40 条候选，用同样 40 条的向量召回作对照。
+        recalled["dense40"] = wide
         recalled["hybrid"] = [
             rrf(list(pair)) for pair in zip(recalled["bm25"], recalled["dense"], strict=True)
         ]
-    # 每组都只取前 CANDIDATES 条去重排，保证三种召回的候选数相同。
     results = {
-        name: [retriever.to_chunks(ids, CANDIDATES) for ids in per_question]
+        name: [retriever.to_chunks(ids, len(ids)) for ids in per_question]
         for name, per_question in recalled.items()
     }
     if not (args.bm25_only or args.no_rerank):
