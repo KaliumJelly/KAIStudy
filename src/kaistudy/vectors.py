@@ -91,13 +91,7 @@ class VectorStore:
 
         点 id 由片段 id 和检索文本算出，所以中断后重新运行会从断点继续。
         """
-        if not self._client.collection_exists(self._collection):
-            self._client.create_collection(
-                self._collection,
-                vectors_config=models.VectorParams(
-                    size=self._dimensions, distance=models.Distance.COSINE
-                ),
-            )
+        self._ensure_collection()
         wanted = {_point_id(chunk): chunk for chunk in chunks}
         existing = {str(point.id) for point in self._scroll(with_payload=False)}
         stale = list(existing - wanted.keys())
@@ -121,6 +115,31 @@ class VectorStore:
                 done += len(batch)
                 on_progress(done, len(missing))
         return {"added": len(missing), "deleted": len(stale), "total": len(wanted)}
+
+    def add(self, chunks: list[Chunk], vectors: list[list[float]], batch_size: int = 256) -> None:
+        """加上已经算好向量的片段，不动其他的。"""
+        self._ensure_collection()
+        points = [
+            models.PointStruct(id=_point_id(chunk), vector=vector, payload={"chunk_id": chunk.id})
+            for chunk, vector in zip(chunks, vectors, strict=True)
+        ]
+        for at in range(0, len(points), batch_size):
+            self._client.upsert(self._collection, points[at : at + batch_size])
+
+    def remove(self, doc: str) -> None:
+        """删掉一份资料的全部向量。"""
+        if not self._client.collection_exists(self._collection):
+            return
+        found = [point.id for point in self._scroll(with_payload=True) if point.payload["chunk_id"].rpartition("#")[0] == doc]
+        if found:
+            self._client.delete(self._collection, models.PointIdsList(points=found))
+
+    def _ensure_collection(self) -> None:
+        if not self._client.collection_exists(self._collection):
+            self._client.create_collection(
+                self._collection,
+                vectors_config=models.VectorParams(size=self._dimensions, distance=models.Distance.COSINE),
+            )
 
     def _scroll(self, **options) -> Iterator[models.Record]:
         offset = None

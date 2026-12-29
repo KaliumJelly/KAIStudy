@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import time
 import unicodedata
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -36,10 +38,22 @@ class Chunk:
 
 
 def save_chunks(chunks: list[Chunk], path: Path) -> None:
+    """写完整了再一次换过去，中途退出不会留下半份。"""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as f:
+    temporary = path.with_name(path.name + ".tmp")
+    with temporary.open("w", encoding="utf-8") as f:
         for chunk in chunks:
             f.write(json.dumps(asdict(chunk), ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    for attempt in range(20):
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError:  # Windows 上别的进程正在读它，读完就好
+            if attempt == 19:
+                raise
+            time.sleep(0.1)
 
 
 def load_chunks(path: Path) -> list[Chunk]:

@@ -77,6 +77,8 @@ KAIStudy/
 │   ├── rerank.py                   # 候选重排
 │   ├── retriever.py                # 多路召回、RRF 融合和故障降级
 │   ├── server.py                   # MCP 服务：search 和 read
+│   ├── library.py                  # 运行时添加和删除资料
+│   ├── convert.py                  # 在单独的进程里解析上传的文件
 │   ├── cli.py                      # 命令行入口
 │   └── config.py                   # 环境变量配置
 │
@@ -186,6 +188,8 @@ uv run kaistudy search "多头注意力为什么要除以根号 d"
 ```
 
 重新运行 `ingest` 或 `index` 后，需重启服务。
+
+服务运行时也可以由 [KAIgent](https://github.com/KaliumJelly/KAIgent) 添加和删除资料，不用重启，见它的 `/kb` 命令。上传的文件放在 `data/raw/uploads`，和原来的资料分开。
 
 ---
 

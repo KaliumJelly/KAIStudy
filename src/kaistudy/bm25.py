@@ -36,7 +36,7 @@ class BM25:
                 postings[token].append((i, freq))
 
         n = len(texts)
-        average = sum(lengths) / n
+        average = sum(lengths) / n if n else 1.0
         self._k1 = k1
         self._norm = [k1 * (1 - b + b * length / average) for length in lengths]
         self._postings = dict(postings)
