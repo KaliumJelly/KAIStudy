@@ -51,6 +51,7 @@ def main() -> None:
     serve = commands.add_parser("serve", help="启动 MCP 服务")
     serve.add_argument("--http", action="store_true", help="用 HTTP 提供服务，默认是 stdio")
     serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--host", default="127.0.0.1", help="默认只对本机开放，在容器里运行时用 0.0.0.0")
     args = parser.parse_args()
 
     # stdio 模式下标准输出是协议通道，日志必须写到标准错误。
@@ -68,7 +69,8 @@ def main() -> None:
     else:
         server = create_server(open_retriever(settings))
         if args.http:
-            server.run(transport="streamable-http", port=args.port)
+            # 两个工具都不需要保存状态，这样服务重启后，客户端不用重新连接。
+            server.run(transport="streamable-http", host=args.host, port=args.port, stateless_http=True)
         else:
             server.run(transport="stdio")
 
