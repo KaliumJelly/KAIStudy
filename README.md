@@ -71,6 +71,8 @@ Retrieval is evaluated on 90 single-source questions over a knowledge base of 10
 KAIStudy/
 ├── src/kaistudy/                   # Core retrieval service
 │   ├── ingest.py                   # Markdown conversion, cleaning, and chunking
+│   ├── library.py                  # Adding and removing documents while the server runs
+│   ├── convert.py                  # Parsing uploaded files in a separate process
 │   ├── corpus.py                   # Chunk definition and I/O
 │   ├── bm25.py                     # BM25 keyword retrieval
 │   ├── vectors.py                  # Embedding, Qdrant storage, in-memory search
@@ -186,6 +188,8 @@ Add this to your MCP client:
 ```
 
 Restart the server after running `ingest` or `index` again.
+
+While the server is running, [KAIgent](https://github.com/KaliumJelly/KAIgent) can also add and remove documents without a restart, through its `/kb` command. Uploaded files are kept in `data/raw/uploads`, apart from the original material.
 
 ---
 

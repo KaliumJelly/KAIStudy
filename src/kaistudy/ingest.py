@@ -7,8 +7,11 @@
 """
 from __future__ import annotations
 
+import ctypes
 import json
+import os
 import re
+import sys
 import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -59,6 +62,7 @@ def ingest(settings: Settings) -> list[Chunk]:
 
 def to_markdown(path: Path) -> str:
     if path.suffix.lower() == ".pdf":
+        load_system_runtime()
         import pymupdf4llm  # 加载较慢，只在处理 PDF 时导入
 
         # force_text=False：不要图片里的文字，公式图会被抽成乱码。
@@ -66,6 +70,14 @@ def to_markdown(path: Path) -> str:
         return restore_radicals(text)
     text = path.read_text(encoding="utf-8")
     return _notebook_to_markdown(text) if path.suffix.lower() == ".ipynb" else text
+
+
+def load_system_runtime() -> None:
+    """有的 Python（例如 Anaconda）自带很旧的 VC++ 运行库，PDF 版面分析用的 onnxruntime 遇到它会让整个进程崩溃。
+    先载入系统里新的那份，后面就都用它。"""
+    path = Path(os.environ.get("SYSTEMROOT", "")) / "System32" / "msvcp140.dll"
+    if sys.platform == "win32" and path.exists():
+        ctypes.WinDLL(str(path))
 
 
 def restore_radicals(text: str) -> str:

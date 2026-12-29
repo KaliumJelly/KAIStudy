@@ -8,6 +8,7 @@ import sys
 from kaistudy.config import Settings, load_settings
 from kaistudy.corpus import load_chunks
 from kaistudy.ingest import ingest
+from kaistudy.library import Library, writing
 from kaistudy.retriever import open_retriever
 from kaistudy.server import create_server
 from kaistudy.vectors import Embedder, VectorStore
@@ -61,15 +62,17 @@ def main() -> None:
 
     settings = load_settings()
     if args.command == "ingest":
-        print(f"共 {len(ingest(settings))} 个片段")
+        with writing(settings):  # 服务正在添加资料时等一等，免得互相覆盖
+            print(f"共 {len(ingest(settings))} 个片段")
     elif args.command == "index":
-        build_index(settings)
+        with writing(settings):
+            build_index(settings)
     elif args.command == "search":
         print_search(settings, args.query, args.top_k)
     else:
-        server = create_server(open_retriever(settings))
+        server = create_server(library=Library(settings))
         if args.http:
-            # 两个工具都不需要保存状态，这样服务重启后，客户端不用重新连接。
+            # 工具都不依赖连接的状态，这样服务重启后，客户端不用重新连接。
             server.run(transport="streamable-http", host=args.host, port=args.port, stateless_http=True)
         else:
             server.run(transport="stdio")

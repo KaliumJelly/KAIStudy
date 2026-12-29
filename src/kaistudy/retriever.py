@@ -42,6 +42,7 @@ class Retriever:
         vector_search: Callable[[str, int], list[str]],
         rerank: Callable[[str, list[Chunk]], list[Chunk]] = lambda query, chunks: chunks,
     ):
+        self.chunks = chunks
         self._chunks = {chunk.id: chunk for chunk in chunks}
         self._ids = list(self._chunks)
         self._bm25 = BM25([chunk.search_text for chunk in chunks])
@@ -92,16 +93,26 @@ class Retriever:
         return [self._chunks[i] for i in ids if i in self._chunks]
 
 
-def open_retriever(settings: Settings) -> Retriever:
-    """向量库或 API Key 不可用时仍能打开，检索会退回 BM25 并说明原因。"""
+def build_retriever(settings: Settings) -> Retriever:
+    """向量库或 API Key 不可用时抛出异常。"""
     chunks = load_chunks(settings.chunks_file)
+    embedder = Embedder(settings)
+    store = VectorStore(settings)
     try:
-        embedder = Embedder(settings)
-        store = VectorStore(settings)
-        try:
-            index = store.load()
-        finally:
-            store.close()  # 向量已在内存里，放开文件给其他进程用
+        index = store.load()
+    finally:
+        store.close()  # 向量已在内存里，放开文件给其他进程用
+    return Retriever(
+        chunks,
+        lambda query, limit: index.search(embedder.embed([query])[0], limit),
+        Reranker(settings).rerank,
+    )
+
+
+def open_retriever(settings: Settings) -> Retriever:
+    """向量库或 API Key 不可用时仍能打开，检索会退回 BM25 并说明原因。还没有资料时也能打开，之后再添加。"""
+    try:
+        return build_retriever(settings)
     except Exception as exc:
         reason = str(exc)
         logger.warning("向量召回不可用：%s", reason)
@@ -109,10 +120,5 @@ def open_retriever(settings: Settings) -> Retriever:
         def unavailable(query: str, limit: int) -> list[str]:
             raise RuntimeError(reason)
 
+        chunks = load_chunks(settings.chunks_file) if settings.chunks_file.exists() else []
         return Retriever(chunks, unavailable)
-
-    return Retriever(
-        chunks,
-        lambda query, limit: index.search(embedder.embed([query])[0], limit),
-        Reranker(settings).rerank,
-    )
