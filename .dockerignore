@@ -1,0 +1,7 @@
+# 只放镜像需要的文件，密钥、资料和索引都不会进去
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+**/__pycache__/
